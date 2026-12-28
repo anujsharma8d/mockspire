@@ -9,6 +9,7 @@ import {
   Monitor,
   Server,
   Layers,
+  Search,
 } from "lucide-react";
 
 import { getRecentResults, getInterviewStats } from "../api/resultapi";
@@ -17,6 +18,7 @@ import MobileBottomNav from "../components/MobileBottomNav";
 import { useNavigate } from "react-router-dom";
 import Loader from "../components/Loader";
 import SEO from "../components/SEO";
+import { filterByRole } from "../utils/filterByRole";
 
 const RecentActivityPage = () => {
   const navigate = useNavigate();
@@ -27,6 +29,7 @@ const RecentActivityPage = () => {
     averageScore: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const loadPage = async () => {
@@ -90,6 +93,8 @@ const RecentActivityPage = () => {
     });
   };
 
+  const filteredResults = filterByRole(recentResults, searchQuery);
+
   return (
     <>
       <SEO
@@ -125,6 +130,24 @@ const RecentActivityPage = () => {
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
                   {/* Activity List */}
                   <div className="md:col-span-8">
+                    {recentResults.length > 0 && (
+                      <div className="relative mb-4">
+                        <Search
+                          size={18}
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#727876] dark:text-zinc-400"
+                        />
+                        <input
+                          type="search"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="Search by role"
+                          aria-label="Search interviews by role"
+                          className="w-full rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 py-3 pl-11 pr-4 text-base text-[#0b1c30] dark:text-zinc-100 placeholder:text-[#727876] dark:placeholder:text-zinc-400 outline-none focus:border-[#006c49] focus:ring-1 focus:ring-[#006c49] dark:focus:border-emerald-400 dark:focus:ring-emerald-400"
+                        />
+                      </div>
+                    )}
+
                     <div className="overflow-hidden rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800">
                       {recentResults.length === 0 ? (
                         <div className="p-8 text-center">
@@ -136,8 +159,18 @@ const RecentActivityPage = () => {
                             Complete an interview to see your results here.
                           </p>
                         </div>
+                      ) : filteredResults.length === 0 ? (
+                        <div className="p-8 text-center" role="status">
+                          <p className="text-lg font-semibold text-[#051916] dark:text-zinc-100">
+                            No results found
+                          </p>
+
+                          <p className="mt-1 text-sm text-[#424846] dark:text-zinc-300">
+                            Try a different role or clear the search.
+                          </p>
+                        </div>
                       ) : (
-                        recentResults.map((item, index) => {
+                        filteredResults.map((item, index) => {
                           const Icon = getIcon(item.role);
 
                           return (
@@ -147,7 +180,7 @@ const RecentActivityPage = () => {
                                 navigate(`/results/${item.interviewId}`)
                               }
                               className={`flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4 sm:p-6 transition-colors hover:bg-[#f8f9ff] dark:hover:bg-zinc-700 cursor-pointer ${
-                                index !== recentResults.length - 1
+                                index !== filteredResults.length - 1
                                   ? "border-b border-[#c2c8c5] dark:border-zinc-600"
                                   : ""
                               }`}
