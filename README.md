@@ -32,6 +32,7 @@ Mockspire is an AI-powered interview preparation platform that simulates realist
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [Running the Application](#running-the-application)
+- [Troubleshooting](#troubleshooting)
 - [Interview Insights](#interview-insights)
 - [Who Is Mockspire For?](#who-is-mockspire-for)
 - [Roadmap](#roadmap)
@@ -255,6 +256,59 @@ cd client
 npm run dev
 ```
 The frontend runs on the Vite dev server. Open the URL printed in your terminal.
+
+## Troubleshooting
+
+A few quick fixes for common issues when setting up or running Mockspire locally.
+
+### MongoDB connection errors
+If the backend fails to connect to MongoDB on startup:
+- Make sure `MONGO_URI` in `server/.env` is set correctly and has no extra spaces or typos.
+- If you're using a local MongoDB installation, verify the MongoDB service is running before starting the server.
+- If you're using MongoDB Atlas, check that your current IP address is allowed in **Network Access** and that your database username and password are correct (special characters in passwords may need URL encoding).
+
+### Missing or incorrect environment variables
+If the app throws undefined variable errors or API/AI requests fail:
+- Confirm you copied both example files to `.env` inside `client/` and `server/` (not in the root folder).
+- Double-check that `server/.env` includes `PORT`, `MONGO_URI`, `JWT_SECRET`, and `GEMINI_API_KEY`, and `client/.env` includes `VITE_API_URL=http://localhost:5000`.
+- Restart the dev server after editing any `.env` file—Vite and Node won't pick up changes until restarted.
+
+### Frontend can't connect to the backend
+- Check that the backend is actually running on `http://localhost:5000`.
+- Make sure `VITE_API_URL` in `client/.env` matches your backend URL (`http://localhost:5000` by default) with no trailing slash.
+
+### Backend or frontend fails to start
+- Verify you're running `npm run dev` from inside `server/` or `client/`, not the root directory.
+- Make sure your Node.js version is up to date (`node -v`).
+
+### Port already in use
+If you see an `EADDRINUSE` error on port `5000`:
+- Either stop the process already using port `5000`, or change `PORT` in `server/.env` (for example, to `5001`) and update `VITE_API_URL` in `client/.env` to match.
+- On macOS/Linux, you can find what's using a port with:
+  ```bash
+  lsof -i :5000
+  ```
+- On Windows (PowerShell):
+  ```powershell
+  netstat -ano | findstr :5000
+  ```
+
+### Dependency installation errors
+If `npm install` fails in `client/` or `server/`:
+- Try deleting `node_modules` and reinstalling:
+  ```bash
+  rm -rf node_modules
+  npm install
+  ```
+- On Windows (PowerShell), use:
+  ```powershell
+  Remove-Item -Recurse -Force node_modules
+  npm install
+  ```
+
+### Vite dev server issues
+- If changes aren't showing up or the dev server behaves oddly, stop it (`Ctrl+C`) and restart with `npm run dev`.
+- If Vite still serves stale files or fails after pulling updates, clear its cache by deleting `client/node_modules/.vite` and restarting `npm run dev`.
 
 ---
 
