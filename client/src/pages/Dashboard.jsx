@@ -85,7 +85,7 @@ const Dashboard = () => {
       <MobileBottomNav />
 
       {/* Main */}
-      <main className="relative flex h-full flex-1 flex-col md:ml-64 pb-10 md:pb-0">
+      <main className="relative flex h-full flex-1 flex-col md:ml-(--sidebar-width) md:transition-[margin] md:duration-300 motion-reduce:transition-none pb-10 md:pb-0">
 
         <TopNavbar user={user}/>
 
