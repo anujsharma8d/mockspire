@@ -9,6 +9,10 @@
 }
 
 
+:root {
+  --sidebar-width: 16rem;
+}
+
 @theme {
   --font-heading: "Sora", sans-serif;
   --font-body: "Inter", sans-serif;

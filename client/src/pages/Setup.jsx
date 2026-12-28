@@ -152,7 +152,7 @@ const Setup = () => {
       <MobileBottomNav/>
 
       {/* Main */}
-      <main className="flex min-h-screen flex-1 flex-col md:ml-64">
+      <main className="flex min-h-screen flex-1 flex-col md:ml-(--sidebar-width) md:transition-[margin] md:duration-300 motion-reduce:transition-none">
 
         {/* Header */}
         <div className="sticky top-0 z-10 border-b border-[#c2c8c5]/50 dark:border-zinc-600/50 bg-[#f8f9ff]/90 dark:bg-zinc-900/90 px-4 py-6 backdrop-blur-md md:px-16">
@@ -438,7 +438,7 @@ const Setup = () => {
 
         {/* ================= FOOTER ================= */}
 
-        <div className="fixed bottom-20 md:bottom-0 left-0 right-0 z-20 border-t border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff]/95 dark:bg-zinc-900/95 px-4 py-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)] backdrop-blur-md md:left-64 md:px-16">
+        <div className="fixed bottom-20 md:bottom-0 left-0 right-0 z-20 border-t border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff]/95 dark:bg-zinc-900/95 px-4 py-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)] backdrop-blur-md md:left-(--sidebar-width) md:transition-[left] md:duration-300 motion-reduce:transition-none md:px-16">
 
           <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 ">
 

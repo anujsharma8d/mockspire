@@ -106,7 +106,7 @@ const RecentActivityPage = () => {
           <MobileBottomNav />
 
           {/* Main Content */}
-          <div className="flex min-h-screen flex-col md:ml-64">
+          <div className="flex min-h-screen flex-col md:ml-(--sidebar-width) md:transition-[margin] md:duration-300 motion-reduce:transition-none">
             {/* Canvas */}
             <main className="flex-1 bg-[#f8f9ff] dark:bg-zinc-900 px-4 py-6 sm:px-6 sm:py-8 md:p-8 pb-20 md:pb-8">
               <div className="mx-auto max-w-[1120px]">
