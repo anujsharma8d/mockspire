@@ -2,6 +2,7 @@ const Result = require("../models/Result");
 const Answer = require("../models/Answer");
 const InterviewSession = require("../models/InterviewSession");
 const { generateInterviewFeedback } = require("../services/geminiService");
+const { formatResumePromptSection } = require("../services/resumeInterviewService");
 const mongoose = require("mongoose");
 
 const generateResult = async (req, res) => {
@@ -38,11 +39,18 @@ const generateResult = async (req, res) => {
 
         console.log("Using unique answers for grading:", uniqueAnswers.length);
 
+        const session = await InterviewSession.findOne({
+            _id: interviewId,
+            user: req.user.id
+        }).lean();
+        const resumeSection = formatResumePromptSection(session?.resumeContext);
+
         let prompt = `
             You are an experienced software interviewer.
 
             Evaluate each answer individually.
             Score each answer fairly based on technical accuracy, completeness, and clarity.
+            ${resumeSection ? `\n            ${resumeSection}\n            Consider how accurately the candidate's answers reflect their stated resume experience.\n` : ""}
 
             For each question provide:
             - score (0-10)

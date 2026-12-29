@@ -3,6 +3,11 @@ const InterviewSession = require("../models/InterviewSession");
 const InterviewQuestion = require("../models/InterviewQuestion");
 const { evaluateAndGenerateFollowUp, streamFollowUpQuestion } = require("../services/adaptiveInterviewService");
 const { selectQuestionFromBank, createFollowUpQuestion, buildInterviewContext } = require("../services/questionSelectionService");
+const {
+    hasSufficientResumeContext,
+    isDuplicateQuestion,
+    buildResumeFallbackQuestion
+} = require("../services/resumeInterviewService");
 
 const saveAnswer = async (req, res) => {
     try {
@@ -116,6 +121,8 @@ const submitAnswer = async (req, res) => {
         let evaluation = null;
         let nextQuestion = null;
 
+        const resumeActive = hasSufficientResumeContext(session.resumeContext);
+
         // 6. Fast, unified AI evaluation & follow-up question generation (1 single LLM call)
         try {
             console.log("Calling unified AI evaluation & follow-up question generator...");
@@ -127,7 +134,8 @@ const submitAnswer = async (req, res) => {
                 difficulty: session.difficulty,
                 previousAnswers: context.previousAnswers,
                 coveredTopics: context.coveredTopics,
-                recentQuestions: context.askedQuestionTexts
+                recentQuestions: context.askedQuestionTexts,
+                resumeContext: resumeActive ? session.resumeContext : null
             });
 
             evaluation = aiResult.evaluation;
@@ -144,11 +152,12 @@ const submitAnswer = async (req, res) => {
                 await currentAnswerDoc.save();
             }
 
-            // Create follow-up question if AI provided a question
-            if (followUp && followUp.question && followUp.question.trim().length > 10) {
+            // Create follow-up question if AI provided a non-duplicate question
+            const candidateQuestion = followUp?.question?.trim() || "";
+            if (candidateQuestion.length > 10 && !isDuplicateQuestion(candidateQuestion, context.askedQuestionTexts)) {
                 nextQuestion = await createFollowUpQuestion({
                     interviewId: session._id,
-                    question: followUp.question.trim(),
+                    question: candidateQuestion,
                     topic: followUp.topic || evaluation?.suggestedTopic || session.interviewType,
                     role: session.role,
                     category: session.interviewType,
@@ -174,20 +183,28 @@ const submitAnswer = async (req, res) => {
             }
         }
 
-        // 7. Resilient Fallback: If AI did not produce a question (traffic spike / rate limit / model timeout)
+        // 7. Resilient Fallback: If AI did not produce a non-duplicate question
         if (!nextQuestion) {
             console.log("Selecting question from fallback bank for role:", session.role);
-            const fallbackData = await selectQuestionFromBank({
-                interviewId: session._id,
-                suggestedTopic: evaluation?.suggestedTopic,
-                nextAction: evaluation?.nextAction,
-                difficulty: session.difficulty,
-                role: session.role,
-                category: session.interviewType,
-                excludeQuestionIds: context.answeredQuestionIds,
-                excludeQuestionTexts: context.askedQuestionTexts,
-                gaps: evaluation?.gaps || []
-            });
+            const fallbackData =
+                (resumeActive && buildResumeFallbackQuestion({
+                    role: session.role,
+                    interviewType: session.interviewType,
+                    difficulty: session.difficulty,
+                    resumeContext: session.resumeContext,
+                    excludeQuestions: context.askedQuestionTexts
+                })) ||
+                await selectQuestionFromBank({
+                    interviewId: session._id,
+                    suggestedTopic: evaluation?.suggestedTopic,
+                    nextAction: evaluation?.nextAction,
+                    difficulty: session.difficulty,
+                    role: session.role,
+                    category: session.interviewType,
+                    excludeQuestionIds: context.answeredQuestionIds,
+                    excludeQuestionTexts: context.askedQuestionTexts,
+                    gaps: evaluation?.gaps || []
+                });
 
             nextQuestion = await createFollowUpQuestion({
                 interviewId: session._id,
@@ -293,6 +310,7 @@ const submitAnswerStream = async (req, res) => {
         }).populate("questionId").sort({ createdAt: 1 });
 
         const context = await buildInterviewContext(session, allAnswers);
+        const resumeActive = hasSufficientResumeContext(session.resumeContext);
 
         sendEvent("start", { status: "generating_question" });
 
@@ -306,7 +324,8 @@ const submitAnswerStream = async (req, res) => {
                 interviewType: session.interviewType,
                 difficulty: session.difficulty,
                 previousAnswers: context.previousAnswers,
-                recentQuestions: context.askedQuestionTexts
+                recentQuestions: context.askedQuestionTexts,
+                resumeContext: resumeActive ? session.resumeContext : null
             }, (chunk) => {
                 sendEvent("chunk", { text: chunk });
             });
@@ -315,11 +334,12 @@ const submitAnswerStream = async (req, res) => {
         }
 
         let nextQuestion = null;
+        const cleanedStream = streamedQuestionText ? streamedQuestionText.trim() : "";
 
-        if (streamedQuestionText && streamedQuestionText.trim().length > 10) {
+        if (cleanedStream.length > 10 && !isDuplicateQuestion(cleanedStream, context.askedQuestionTexts)) {
             nextQuestion = await createFollowUpQuestion({
                 interviewId: session._id,
-                question: streamedQuestionText.trim(),
+                question: cleanedStream,
                 topic: session.interviewType,
                 role: session.role,
                 category: session.interviewType,
@@ -327,15 +347,23 @@ const submitAnswerStream = async (req, res) => {
             });
             session.questions.push(nextQuestion._id);
         } else {
-            // Select fallback question and stream its tokens
-            const fallbackData = await selectQuestionFromBank({
-                interviewId: session._id,
-                difficulty: session.difficulty,
-                role: session.role,
-                category: session.interviewType,
-                excludeQuestionIds: context.answeredQuestionIds,
-                excludeQuestionTexts: context.askedQuestionTexts
-            });
+            // Select resume-aware or bank fallback question and stream its tokens
+            const fallbackData =
+                (resumeActive && buildResumeFallbackQuestion({
+                    role: session.role,
+                    interviewType: session.interviewType,
+                    difficulty: session.difficulty,
+                    resumeContext: session.resumeContext,
+                    excludeQuestions: context.askedQuestionTexts
+                })) ||
+                await selectQuestionFromBank({
+                    interviewId: session._id,
+                    difficulty: session.difficulty,
+                    role: session.role,
+                    category: session.interviewType,
+                    excludeQuestionIds: context.answeredQuestionIds,
+                    excludeQuestionTexts: context.askedQuestionTexts
+                });
 
             // Stream fallback tokens
             const tokens = fallbackData.question.split(/(\s+)/);

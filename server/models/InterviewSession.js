@@ -41,6 +41,14 @@ const InterviewSessionSchema = new mongoose.Schema({
         type: String,
         enum: ["ongoing", "completed"],
         default: "ongoing"
+    },
+    isResumeBased: {
+        type: Boolean,
+        default: false
+    },
+    resumeContext: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null
     }
 }, {
     timestamps: true

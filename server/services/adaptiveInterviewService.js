@@ -1,5 +1,6 @@
 const { GoogleGenAI } = require("@google/genai");
 const { callGeminiWithRetry } = require("./geminiRetry");
+const { formatResumePromptSection } = require("./resumeInterviewService");
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
@@ -24,8 +25,11 @@ const evaluateAndGenerateFollowUp = async (context) => {
         difficulty,
         previousAnswers = [],
         coveredTopics = [],
-        recentQuestions = []
+        recentQuestions = [],
+        resumeContext = null
     } = context;
+
+    const resumeSection = formatResumePromptSection(resumeContext);
 
     const prompt = `You are an expert interviewer conducting a ${interviewType} interview for a ${role} position at ${difficulty} difficulty level.
 
@@ -33,7 +37,7 @@ CURRENT CONTEXT:
 Question: "${currentQuestion}"
 Candidate Answer: "${candidateAnswer}"
 
-${previousAnswers.length > 0 ? `Recent Q&As:\n${previousAnswers.slice(-3).map((qa, i) => `Q${i + 1}: ${qa.question}\nA${i + 1}: ${qa.answer}`).join('\n\n')}\n` : ''}
+${resumeSection ? `${resumeSection}\n\n` : ''}${previousAnswers.length > 0 ? `Recent Q&As:\n${previousAnswers.slice(-3).map((qa, i) => `Q${i + 1}: ${qa.question}\nA${i + 1}: ${qa.answer}`).join('\n\n')}\n` : ''}
 ${recentQuestions.length > 0 ? `Already Asked Questions:\n${recentQuestions.slice(-5).map((q, i) => `${i + 1}. ${q}`).join('\n')}\n` : ''}
 ${coveredTopics.length > 0 ? `Covered Topics: ${coveredTopics.join(', ')}\n` : ''}
 
@@ -128,15 +132,18 @@ const streamFollowUpQuestion = async (context, onChunk) => {
         interviewType,
         difficulty,
         previousAnswers = [],
-        recentQuestions = []
+        recentQuestions = [],
+        resumeContext = null
     } = context;
+
+    const resumeSection = formatResumePromptSection(resumeContext);
 
     const prompt = `You are an expert interviewer conducting a ${interviewType} interview for a ${role} position at ${difficulty} difficulty.
 
 Previous Question: "${currentQuestion}"
 Candidate Answer: "${candidateAnswer}"
 
-${previousAnswers.length > 0 ? `Recent Q&As:\n${previousAnswers.slice(-3).map((qa, i) => `Q: ${qa.question}\nA: ${qa.answer}`).join('\n\n')}\n` : ''}
+${resumeSection ? `${resumeSection}\n\n` : ''}${previousAnswers.length > 0 ? `Recent Q&As:\n${previousAnswers.slice(-3).map((qa, i) => `Q: ${qa.question}\nA: ${qa.answer}`).join('\n\n')}\n` : ''}
 ${recentQuestions.length > 0 ? `Already Asked:\n${recentQuestions.slice(-5).map(q => `- ${q}`).join('\n')}\n` : ''}
 
 Generate ONLY the single next follow-up interview question as plain text. Do not wrap in JSON or quotes. Do not include introductory phrases. Return only the question.`;
