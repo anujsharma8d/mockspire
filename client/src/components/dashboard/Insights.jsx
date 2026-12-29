@@ -38,7 +38,7 @@ const Insights = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6 md:col-span-4">
+    <div className="flex min-w-0 flex-col gap-6 md:col-span-4">
 
       {/* Core Strengths */}
       <div className="rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-6 shadow-sm">
