@@ -2,6 +2,12 @@ const InterviewQuestion = require("../models/InterviewQuestion");
 const InterviewSession = require("../models/InterviewSession");
 const { generateInterviewQuestions } = require("../services/geminiService");
 const { getFallbackQuestion } = require("../services/fallbackQuestionBank");
+const {
+    normalizeResumeContext,
+    hasSufficientResumeContext,
+    buildInitialQuestionPrompt,
+    buildResumeFallbackQuestion
+} = require("../services/resumeInterviewService");
 
 const getQuestions = async (req, res) => {
     try {
@@ -20,40 +26,32 @@ const getQuestions = async (req, res) => {
 
 const startInterview = async (req, res) => {
     try {
-        const { interviewType, role, difficulty, questionCount } = req.body;
-        console.log("Interview setup received:", { interviewType, role, difficulty, questionCount });
+        const { interviewType, questionCount } = req.body;
+        const rawResume = req.body.resumeData ?? req.body.resumeContext ?? req.body.parsedResume ?? req.body.resume;
+        const normalizedResume = normalizeResumeContext(rawResume);
+        const resumeActive = hasSufficientResumeContext(normalizedResume);
+        const role = req.body.role || (resumeActive ? "Resume-Based" : "");
+        const difficulty = req.body.difficulty || (resumeActive ? "Medium" : "");
+        console.log("Interview setup received:", {
+            interviewType,
+            role,
+            difficulty,
+            questionCount,
+            isResumeBased: resumeActive
+        });
 
-        if (!interviewType || !role || !difficulty || !questionCount) {
+        if (!interviewType || !questionCount || (!resumeActive && (!role || !difficulty))) {
             return res.status(400).json({
                 message: "All options are required"
             });
         }
 
-        const prompt = `
-            You are an expert interviewer.
-            Generate exactly 1 interview question.
-
-            Interview Type: ${interviewType}
-            Role: ${role}
-            Difficulty: ${difficulty}
-
-            Requirements:
-            1. Question must match the interview type.
-            2. Question must be relevant to the selected role.
-            3. Question must match the selected difficulty.
-            4. Make the question a realistic interview question.
-            5. Do not provide answers.
-            6. Return ONLY valid JSON.
-
-            Return exactly this format:
-            {
-                "questions": [
-                    {
-                        "question": "Question here"
-                    }
-                ]
-            }
-`;
+        const prompt = buildInitialQuestionPrompt({
+            interviewType,
+            role,
+            difficulty,
+            resumeContext: resumeActive ? normalizedResume : null
+        });
 
         let initialQuestionText = null;
 
@@ -62,14 +60,30 @@ const startInterview = async (req, res) => {
             const generated = await generateInterviewQuestions(prompt);
 
             if (generated && generated.questions && Array.isArray(generated.questions) && generated.questions.length > 0) {
-                initialQuestionText = generated.questions[0].question;
+                const candidate = generated.questions[0]?.question;
+                if (typeof candidate === "string" && candidate.trim().length > 0) {
+                    initialQuestionText = candidate.trim();
+                }
                 console.log("Initial question generated via Gemini:", initialQuestionText);
             }
         } catch (aiErr) {
             console.warn("Gemini initial question generation failed or rate-limited. Using fallback question bank:", aiErr.message);
         }
 
-        // If Gemini failed or didn't return a valid question, use curated fallback question
+        // If Gemini failed or didn't return a valid question, use resume-aware fallback (if applicable) or curated bank
+        if (!initialQuestionText && resumeActive) {
+            const resumeFallback = buildResumeFallbackQuestion({
+                role,
+                interviewType,
+                difficulty,
+                resumeContext: normalizedResume
+            });
+            if (resumeFallback) {
+                initialQuestionText = resumeFallback.question;
+                console.log("Initial question selected from resume fallback:", initialQuestionText);
+            }
+        }
+
         if (!initialQuestionText) {
             const fallback = getFallbackQuestion({
                 role,
@@ -86,7 +100,9 @@ const startInterview = async (req, res) => {
             role,
             difficulty,
             questionCount,
-            questionsAsked: 0
+            questionsAsked: 0,
+            isResumeBased: resumeActive,
+            resumeContext: resumeActive ? normalizedResume : null
         });
         console.log("Session created:", session._id);
 
