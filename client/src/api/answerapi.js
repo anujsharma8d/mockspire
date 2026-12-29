@@ -1,5 +1,4 @@
 import api from "./axios";
-import { trackServerResponse } from "./serverWakeup";
 
 const saveAnswer = ({ interviewId, answers, duration }) => {
     const token = localStorage.getItem("token");
@@ -37,14 +36,14 @@ const submitAnswerStream = async ({ interviewId, questionId, answer, onChunk, on
     const baseURL = import.meta.env.VITE_API_URL || "";
 
     try {
-        const response = await trackServerResponse(fetch(`${baseURL}/api/answers/submit-stream`, {
+        const response = await fetch(`${baseURL}/api/answers/submit-stream`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({ interviewId, questionId, answer })
-        }));
+        });
 
         if (!response.ok) {
             throw new Error(`Server returned ${response.status}`);

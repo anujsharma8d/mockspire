@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
+import { trackServerResponse } from '../api/serverWakeup'
 import {
   Rocket,
   User,
@@ -71,11 +72,11 @@ const Signup = () => {
     try {
       setLoading(true);
 
-      const res = await api.post("/api/auth/signup", {
+      const res = await trackServerResponse(api.post("/api/auth/signup", {
         name,
         email,
         password,
-      });
+      }));
 
       toast.success(res.data.message);
       setName("");

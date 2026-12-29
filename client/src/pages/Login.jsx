@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link,useNavigate } from 'react-router-dom'
 import api from '../api/axios'
+import { trackServerResponse } from '../api/serverWakeup'
 import {
     Mail,
     Lock,
@@ -26,12 +27,12 @@ const Login = () => {
       try{
         setLoading(true);
 
-        const res = await api.post(`/api/auth/login`,
+        const res = await trackServerResponse(api.post(`/api/auth/login`,
           {
             email,
             password
           }
-        );
+        ));
 
         localStorage.setItem("token",res.data.token);
 
