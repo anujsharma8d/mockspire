@@ -5,10 +5,11 @@ import Sidebar from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
 import QuickStart from "../components/dashboard/QuickStart";
 import AverageScore from "../components/dashboard/AverageScore";
+import ScoreChart from "../components/dashboard/ScoreChart";
 import RecentActivity from "../components/dashboard/RecentActivity";
 import Insights from "../components/dashboard/Insights";
 import MobileBottomNav from '../components/MobileBottomNav';
-import { getInterviewStats } from '../api/resultapi';
+import { getInterviewStats, getRecentResults } from '../api/resultapi';
 import Loader from '../components/Loader';
 import SEO from '../components/SEO';
 
@@ -18,22 +19,24 @@ const Dashboard = () => {
   
   const [user, setUser] = useState(null);
   const [stats, setStats] = useState({
-    totalInterviews:0,
-    averageScore:0
+    totalInterviews: 0,
+    averageScore: 0
   });
+  const [recentResults, setRecentResults] = useState([]);
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const loadDashboard= async()=>{
+    const loadDashboard = async () => {
       setLoading(true)
       
-      try{
+      try {
         await Promise.all([
           fetchDashboard(),
-          fetchStats()
+          fetchStats(),
+          fetchRecentResults()
         ])
         
-      }finally{
+      } finally {
         setLoading(false)
       }
     }
@@ -41,12 +44,12 @@ const Dashboard = () => {
     loadDashboard()
   }, [])
 
-  const fetchDashboard = async ()=>{
+  const fetchDashboard = async () => {
 
-    try{
+    try {
       const token = localStorage.getItem("token")
       
-      const res = await api.get("/api/auth/dashboard",{
+      const res = await api.get("/api/auth/dashboard", {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -54,19 +57,28 @@ const Dashboard = () => {
       
       setUser(res.data.user);
       
-    } catch(err){
+    } catch (err) {
       console.log(err.response?.data?.message);
     }
   }
 
-  const fetchStats = async()=>{
-    try{
+  const fetchStats = async () => {
+    try {
       const res = await getInterviewStats()
       setStats(res.data)
-    } catch(err){
+    } catch (err) {
       console.log(err)
     }
 
+  }
+
+  const fetchRecentResults = async () => {
+    try {
+      const res = await getRecentResults()
+      setRecentResults(res.data.allresults || [])
+    } catch (err) {
+      console.log(err)
+    }
   }
 
   return (
@@ -76,8 +88,8 @@ const Dashboard = () => {
   description="Access your Mockspire dashboard to manage interview practice, review recent activity, and track your preparation progress."
   noindex
   />
-  {loading ?(
-    <Loader message='Loading Dashboard'/>):(
+  {loading ? (
+    <Loader message='Loading Dashboard'/>) : (
     <div className="flex h-screen overflow-hidden bg-[#f8f9ff] dark:bg-zinc-900 font-[Inter] text-[#0b1c30] dark:text-zinc-100">
 
       {/* Sidebar */}
@@ -97,6 +109,9 @@ const Dashboard = () => {
             <QuickStart />
 
             <AverageScore averageScore={stats.averageScore}/>
+
+            {/* Score Trend */}
+            <ScoreChart results={recentResults} />
 
             {/* Bottom */}
             <RecentActivity />
