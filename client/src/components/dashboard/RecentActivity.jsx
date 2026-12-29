@@ -63,7 +63,7 @@ const RecentActivity = () => {
 
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 md:col-span-8">
+    <div className="overflow-hidden rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 lg:col-span-8">
 
       {/* Header */}
       <div className="flex items-center justify-between border-b border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff] dark:bg-zinc-900 p-6">
@@ -83,7 +83,7 @@ const RecentActivity = () => {
 
       <div className="overflow-x-auto">
 
-        <table className="w-full border-collapse text-left">
+        <table className="w-full min-w-[560px] border-collapse text-left">
 
           <thead>
             <tr className="border-b border-[#c2c8c5] dark:border-zinc-600 bg-[#eff4ff] dark:bg-zinc-700 text-xs uppercase text-[#424846] dark:text-zinc-300">

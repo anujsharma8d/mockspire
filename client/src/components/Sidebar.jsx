@@ -51,7 +51,7 @@ const Sidebar = () => {
   const tooltip = (label) => (collapsed ? label : undefined);
 
   return (
-    <nav className={`hidden md:flex fixed left-0 top-0 z-50 h-screen w-(--sidebar-width) flex-col gap-2 overflow-x-hidden overflow-y-auto border-r border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff] dark:bg-zinc-900 py-12 transition-[width,padding] duration-300 motion-reduce:transition-none ${collapsed ? "px-3" : "px-6"}`}>
+    <nav className={`hidden lg:flex fixed left-0 top-0 z-50 h-screen w-(--sidebar-width) flex-col gap-2 overflow-x-hidden overflow-y-auto border-r border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff] dark:bg-zinc-900 py-12 transition-[width,padding] duration-300 motion-reduce:transition-none ${collapsed ? "px-3" : "px-6"}`}>
 
       <button
         type="button"

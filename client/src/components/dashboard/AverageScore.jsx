@@ -17,7 +17,7 @@ const AverageScore = ({ averageScore }) => {
     circumference - (score / 100) * circumference;
 
   return (
-  <div className="flex min-h-[300px] min-w-0 flex-col justify-between rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-6 md:col-span-4">
+  <div className="flex min-h-[300px] min-w-0 flex-col justify-between rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-6 lg:col-span-4">
 
     <div className="mb-4 flex min-w-0 items-start justify-between gap-2">
       <h3 className="min-w-0 text-xl font-semibold text-[#051916] dark:text-zinc-100 lg:text-2xl">

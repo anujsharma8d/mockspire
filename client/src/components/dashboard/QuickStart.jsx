@@ -5,7 +5,7 @@ const QuickStart = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="relative flex min-h-[300px] flex-col justify-center overflow-hidden rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-12 shadow-sm md:col-span-8">
+    <div className="relative flex min-h-[300px] flex-col justify-center overflow-hidden rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-6 sm:p-8 lg:p-12 shadow-sm lg:col-span-8">
 
       {/* Background decoration */}
       <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#6cf8bb] dark:bg-emerald-950 opacity-10 blur-3xl" />

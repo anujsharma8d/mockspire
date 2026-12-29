@@ -111,25 +111,25 @@ const RecentActivityPage = () => {
           <MobileBottomNav />
 
           {/* Main Content */}
-          <div className="flex min-h-screen flex-col md:ml-(--sidebar-width) md:transition-[margin] md:duration-300 motion-reduce:transition-none">
+          <div className="flex min-h-screen flex-col lg:ml-(--sidebar-width) lg:transition-[margin] lg:duration-300 motion-reduce:transition-none">
             {/* Canvas */}
-            <main className="flex-1 bg-[#f8f9ff] dark:bg-zinc-900 px-4 py-6 sm:px-6 sm:py-8 md:p-8 pb-20 md:pb-8">
+            <main className="flex-1 bg-[#f8f9ff] dark:bg-zinc-900 px-4 py-6 sm:px-6 sm:py-8 lg:p-8 pb-24 lg:pb-8">
               <div className="mx-auto max-w-[1120px]">
                 {/* Page Header */}
-                <header className="mb-8 md:mb-12">
-                  <h1 className="mb-2 text-2xl font-semibold text-[#0b1c30] dark:text-zinc-100 md:text-3xl">
+                <header className="mb-8 lg:mb-12">
+                  <h1 className="mb-2 text-2xl font-semibold text-[#0b1c30] dark:text-zinc-100 lg:text-3xl">
                     Recent Activity
                   </h1>
 
-                  <p className="text-base text-[#424846] dark:text-zinc-300 md:text-lg">
+                  <p className="text-base text-[#424846] dark:text-zinc-300 lg:text-lg">
                     Review your past interview sessions and track progress.
                   </p>
                 </header>
 
                 {/* Layout */}
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   {/* Activity List */}
-                  <div className="md:col-span-8">
+                  <div className="min-w-0 lg:col-span-8">
                     {recentResults.length > 0 && (
                       <div className="relative mb-4">
                         <Search
@@ -179,19 +179,19 @@ const RecentActivityPage = () => {
                               onClick={() =>
                                 navigate(`/results/${item.interviewId}`)
                               }
-                              className={`flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4 sm:p-6 transition-colors hover:bg-[#f8f9ff] dark:hover:bg-zinc-700 cursor-pointer ${
+                              className={`flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between p-4 sm:p-6 transition-colors hover:bg-[#f8f9ff] dark:hover:bg-zinc-700 cursor-pointer ${
                                 index !== filteredResults.length - 1
                                   ? "border-b border-[#c2c8c5] dark:border-zinc-600"
                                   : ""
                               }`}
                             >
                               {/* Left */}
-                              <div className="flex items-start gap-4">
+                              <div className="flex min-w-0 items-start gap-4">
                                 <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#d3e4fe] dark:bg-zinc-700 text-[#051916] dark:text-zinc-100">
                                   <Icon size={22} />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                   <h3 className="text-lg font-semibold text-[#0b1c30] dark:text-zinc-100">
                                     {item.role}
                                   </h3>
@@ -217,7 +217,7 @@ const RecentActivityPage = () => {
                               </div>
 
                               {/* Right */}
-                              <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2 shrink-0 pt-2 sm:pt-0 border-t border-[#c2c8c5]/40 sm:border-t-0 dark:border-zinc-700">
+                              <div className="flex items-center justify-between lg:flex-col lg:items-end gap-2 shrink-0 pt-2 lg:pt-0 border-t border-[#c2c8c5]/40 lg:border-t-0 dark:border-zinc-700">
                                 <span className="inline-flex items-center gap-1 rounded-full border border-[#c3e6cb] dark:border-emerald-800 bg-[#e6f4ea] dark:bg-emerald-950 px-3 py-1 text-xs font-semibold text-[#1e7e34] dark:text-emerald-300">
                                   <CheckCircle size={13} />
                                   Completed
@@ -241,7 +241,7 @@ const RecentActivityPage = () => {
                   </div>
 
                   {/* Right Column */}
-                  <div className="md:col-span-4">
+                  <div className="lg:col-span-4">
                     <div className="rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-6">
                       <h3 className="mb-5 text-xs font-semibold uppercase tracking-wider text-[#727876] dark:text-zinc-400">
                         Overall Stats

@@ -97,13 +97,13 @@ const Dashboard = () => {
       <MobileBottomNav />
 
       {/* Main */}
-      <main className="relative flex h-full min-w-0 flex-1 flex-col md:ml-(--sidebar-width) md:transition-[margin] md:duration-300 motion-reduce:transition-none pb-10 md:pb-0">
+      <main className="relative flex h-full min-w-0 flex-1 flex-col lg:ml-(--sidebar-width) lg:transition-[margin] lg:duration-300 motion-reduce:transition-none pb-20 lg:pb-0">
 
         <TopNavbar user={user}/>
 
         <div className="custom-scrollbar flex-1 overflow-y-auto p-4 md:p-6">
 
-          <div className="mx-auto grid max-w-[1120px] grid-cols-1 gap-6 md:grid-cols-12">
+          <div className="mx-auto grid max-w-[1120px] grid-cols-1 gap-6 lg:grid-cols-12">
 
             {/* Top */}
             <QuickStart />
