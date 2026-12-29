@@ -26,10 +26,12 @@ const getQuestions = async (req, res) => {
 
 const startInterview = async (req, res) => {
     try {
-        const { interviewType, role, difficulty, questionCount } = req.body;
+        const { interviewType, questionCount } = req.body;
         const rawResume = req.body.resumeData ?? req.body.resumeContext ?? req.body.parsedResume ?? req.body.resume;
         const normalizedResume = normalizeResumeContext(rawResume);
         const resumeActive = hasSufficientResumeContext(normalizedResume);
+        const role = req.body.role || (resumeActive ? "Resume-Based" : "");
+        const difficulty = req.body.difficulty || (resumeActive ? "Medium" : "");
         console.log("Interview setup received:", {
             interviewType,
             role,
@@ -38,7 +40,7 @@ const startInterview = async (req, res) => {
             isResumeBased: resumeActive
         });
 
-        if (!interviewType || !role || !difficulty || !questionCount) {
+        if (!interviewType || !questionCount || (!resumeActive && (!role || !difficulty))) {
             return res.status(400).json({
                 message: "All options are required"
             });

@@ -162,9 +162,32 @@ function isDuplicateQuestion(candidateQuestion, askedQuestions = []) {
 
 function buildInitialQuestionPrompt({ interviewType, role, difficulty, resumeContext }) {
     const resumeSection = formatResumePromptSection(resumeContext);
-    const resumeGuidance = resumeSection
-        ? `\n            ${resumeSection}\n\n            Resume Requirements:\n            - Tailor the question directly to the candidate's listed skills, projects, experience, or education.\n            - Align the question with the ${interviewType} interview type and ${difficulty} difficulty.\n`
-        : "";
+    if (resumeSection) {
+        return `
+            You are an expert interviewer.
+            Generate exactly 1 interview question.
+
+            Interview Type: ${interviewType}
+
+            ${resumeSection}
+
+            Requirements:
+            1. Question must match the ${interviewType} interview type.
+            2. Tailor the question directly to the candidate's listed skills, projects, experience, or education.
+            3. Make the question a realistic interview question.
+            4. Do not provide answers.
+            5. Return ONLY valid JSON.
+
+            Return exactly this format:
+            {
+                "questions": [
+                    {
+                        "question": "Question here"
+                    }
+                ]
+            }
+`;
+    }
 
     return `
             You are an expert interviewer.
@@ -173,7 +196,7 @@ function buildInitialQuestionPrompt({ interviewType, role, difficulty, resumeCon
             Interview Type: ${interviewType}
             Role: ${role}
             Difficulty: ${difficulty}
-            ${resumeGuidance}
+
             Requirements:
             1. Question must match the interview type.
             2. Question must be relevant to the selected role.

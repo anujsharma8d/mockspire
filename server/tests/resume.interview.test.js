@@ -106,8 +106,6 @@ describe("Resume-based AI interview generation", () => {
             user: { id: "user-1" },
             body: {
                 interviewType: "Technical",
-                role: "Backend Developer",
-                difficulty: "Medium",
                 questionCount: 5,
                 resumeData: SAMPLE_RESUME,
             },
@@ -121,6 +119,8 @@ describe("Resume-based AI interview generation", () => {
         const promptArg = generateInterviewQuestions.mock.calls[0][0];
         expect(promptArg).toContain("CANDIDATE RESUME CONTEXT");
         expect(promptArg).toContain("Real-time Order Queue");
+        expect(promptArg).not.toContain("Role:");
+        expect(promptArg).not.toContain("Difficulty:");
         expect(InterviewSession.create).toHaveBeenCalledWith(
             expect.objectContaining({
                 isResumeBased: true,
