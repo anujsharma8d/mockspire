@@ -116,23 +116,23 @@ const Setup = () => {
       <MobileBottomNav/>
 
       {/* Main */}
-      <main className="flex min-h-screen flex-1 flex-col md:ml-(--sidebar-width) md:transition-[margin] md:duration-300 motion-reduce:transition-none">
+      <main className="flex min-h-screen flex-1 flex-col lg:ml-(--sidebar-width) lg:transition-[margin] lg:duration-300 motion-reduce:transition-none">
 
         {/* Header */}
-        <div className="sticky top-0 z-10 border-b border-[#c2c8c5]/50 dark:border-zinc-600/50 bg-[#f8f9ff]/90 dark:bg-zinc-900/90 px-4 py-6 backdrop-blur-md md:px-16">
+        <div className="sticky top-0 z-10 border-b border-[#c2c8c5]/50 dark:border-zinc-600/50 bg-[#f8f9ff]/90 dark:bg-zinc-900/90 px-4 py-6 backdrop-blur-md lg:px-16">
 
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#006c49] dark:text-emerald-400">
             New Session Setup
           </p>
 
-          <h1 className="text-2xl font-semibold text-[#0b1c30] dark:text-zinc-100 md:text-3xl">
+          <h1 className="text-2xl font-semibold text-[#0b1c30] dark:text-zinc-100 lg:text-3xl">
             Configure Interview
           </h1>
 
         </div>
 
         {/* Content */}
-        <div className="mx-auto w-full max-w-[1120px] px-4 py-8 pb-50 md:pb-32 md:px-16">
+        <div className="mx-auto w-full max-w-[1120px] px-4 py-8 pb-50 lg:pb-32 lg:px-16">
 
           {/* ================= RESUME ALTERNATIVE ================= */}
 
@@ -188,7 +188,7 @@ const Setup = () => {
     Select the position you are preparing for.
   </p>
 
-  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+  <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
 
     {roles.map((item) => {
       const Icon = item.icon;
@@ -248,7 +248,7 @@ const Setup = () => {
 
           {/* ================= DIFFICULTY + QUESTIONS ================= */}
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
 
             {/* Difficulty */}
 
@@ -313,9 +313,9 @@ const Setup = () => {
 
         {/* ================= FOOTER ================= */}
 
-        <div className="fixed bottom-20 md:bottom-0 left-0 right-0 z-20 border-t border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff]/95 dark:bg-zinc-900/95 px-4 py-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)] backdrop-blur-md md:left-(--sidebar-width) md:transition-[left] md:duration-300 motion-reduce:transition-none md:px-16">
+        <div className="fixed bottom-20 lg:bottom-0 left-0 right-0 z-20 border-t border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff]/95 dark:bg-zinc-900/95 px-4 py-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)] backdrop-blur-md lg:left-(--sidebar-width) lg:transition-[left] lg:duration-300 motion-reduce:transition-none lg:px-16">
 
-          <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 ">
+          <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3">
 
             {/* Duration */}
 
@@ -353,7 +353,7 @@ const Setup = () => {
             <button
               onClick={startInterviewHandler}
               disabled={loading}
-              className="flex items-center justify-center gap-3 rounded-lg bg-[#051916] dark:bg-emerald-800 px-12 py-3 font-semibold text-white shadow-md transition-all hover:bg-[#0b1c30] active:scale-95 md:w-auto"
+              className="flex items-center justify-center gap-3 rounded-lg bg-[#051916] dark:bg-emerald-800 px-5 sm:px-8 lg:px-12 py-3 font-semibold text-white shadow-md transition-all hover:bg-[#0b1c30] active:scale-95"
               >
               {loading? (
                 <>

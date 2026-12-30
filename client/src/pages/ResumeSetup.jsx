@@ -229,16 +229,16 @@ const ResumeSetup = () => {
         <MobileBottomNav />
 
         {/* Main */}
-        <main className="flex min-h-screen flex-1 flex-col md:ml-(--sidebar-width) md:transition-[margin] md:duration-300 motion-reduce:transition-none">
+        <main className="flex min-h-screen flex-1 flex-col lg:ml-(--sidebar-width) lg:transition-[margin] lg:duration-300 motion-reduce:transition-none">
           {/* Header */}
-          <div className="sticky top-0 z-10 border-b border-[#c2c8c5]/50 dark:border-zinc-600/50 bg-[#f8f9ff]/90 dark:bg-zinc-900/90 px-4 py-6 backdrop-blur-md md:px-16">
+          <div className="sticky top-0 z-10 border-b border-[#c2c8c5]/50 dark:border-zinc-600/50 bg-[#f8f9ff]/90 dark:bg-zinc-900/90 px-4 py-6 backdrop-blur-md lg:px-16">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#006c49] dark:text-emerald-400">
                   New Session Setup
                 </p>
 
-                <h1 className="text-2xl font-semibold text-[#0b1c30] dark:text-zinc-100 md:text-3xl">
+                <h1 className="text-2xl font-semibold text-[#0b1c30] dark:text-zinc-100 lg:text-3xl">
                   Resume-Based Interview
                 </h1>
               </div>
@@ -265,7 +265,7 @@ const ResumeSetup = () => {
           </div>
 
           {/* Content */}
-          <div className="mx-auto w-full max-w-[1120px] px-4 py-8 pb-50 md:pb-32 md:px-16">
+          <div className="mx-auto w-full max-w-[1120px] px-4 py-8 pb-50 lg:pb-32 lg:px-16">
             {/* ================= RESUME UPLOAD ================= */}
             <section className="mb-8" aria-labelledby={uploadHeadingId}>
               <div className="mb-2 flex items-center gap-2">
@@ -438,8 +438,8 @@ const ResumeSetup = () => {
           </div>
 
           {/* ================= FOOTER ================= */}
-          <div className="fixed bottom-20 md:bottom-0 left-0 right-0 z-20 border-t border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff]/95 dark:bg-zinc-900/95 px-4 py-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)] backdrop-blur-md md:left-(--sidebar-width) md:transition-[left] md:duration-300 motion-reduce:transition-none md:px-16">
-            <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4">
+          <div className="fixed bottom-20 lg:bottom-0 left-0 right-0 z-20 border-t border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff]/95 dark:bg-zinc-900/95 px-4 py-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)] backdrop-blur-md lg:left-(--sidebar-width) lg:transition-[left] lg:duration-300 motion-reduce:transition-none lg:px-16">
+            <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3">
               {/* Duration */}
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#6cf8bb]/30">
@@ -464,7 +464,7 @@ const ResumeSetup = () => {
                 type="button"
                 onClick={handleStartInterview}
                 disabled={!canStart}
-                className={`flex items-center justify-center gap-3 rounded-lg bg-[#051916] dark:bg-emerald-800 px-8 sm:px-12 py-3 font-semibold text-white shadow-md transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006c49] dark:focus-visible:outline-emerald-400 md:w-auto ${
+                className={`flex items-center justify-center gap-3 rounded-lg bg-[#051916] dark:bg-emerald-800 px-5 sm:px-8 lg:px-12 py-3 font-semibold text-white shadow-md transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006c49] dark:focus-visible:outline-emerald-400 ${
                   canStart
                     ? "cursor-pointer hover:bg-[#0b1c30] dark:hover:bg-emerald-700 active:scale-95"
                     : "cursor-not-allowed opacity-50"
