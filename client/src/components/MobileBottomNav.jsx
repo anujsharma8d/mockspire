@@ -12,7 +12,7 @@ const MobileBottomNav = () => {
   const [showPopUp, setShowPopUp] = useState(false)
 
   return (
-    <nav className="md:hidden flex fixed left-0 bottom-0 z-50 w-screen flex-col gap-2 border-r border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff] dark:bg-zinc-900 px-2 py-2">
+    <nav className="lg:hidden flex fixed left-0 bottom-0 z-50 w-full flex-col gap-2 border-r border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff] dark:bg-zinc-900 px-2 py-2">
 
       {/* Navigation */}
       <div className="flex gap-2 justify-between items-center">
