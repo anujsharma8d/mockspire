@@ -1,20 +1,15 @@
 import { useState } from "react";
 import interviewApi from "../api/interviewapi";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import MobileBottomNav from "../components/MobileBottomNav";
 
 import {
-  Tags,
-  Users,
   Code,
-  Search,
   TrendingUp,
-  ListOrdered,
   Clock3,
   ArrowRight,
   CheckCircle,
-  Network,
-  MessageCircle,
+  FileText,
   Monitor,
   Server,
   Layers,
@@ -23,6 +18,8 @@ import {
 
 import Sidebar from "../components/Sidebar";
 import SEO from "../components/SEO";
+import InterviewTypeSelector from "../components/setup/InterviewTypeSelector";
+import QuestionCountSelector from "../components/setup/QuestionCountSelector";
 import { toast } from 'react-toastify';
 
 
@@ -71,37 +68,6 @@ const Setup = () => {
     }
   };
 
-  const interviewTypes = [
-    {
-      id: "Behavioral",
-      title: "Behavioral",
-      description:
-        "Focus on past experiences, leadership, teamwork, and conflict resolution using the STAR method.",
-      icon: Users,
-    },
-    {
-      id: "Technical",
-      title: "Technical",
-      description:
-        "Assess coding skills, technical knowledge, problem-solving, and domain-specific concepts.",
-      icon: Code,
-    },
-    {
-      id: "HR",
-      title: "HR",
-      description:
-        "Focus on communication, career goals, workplace preferences, and culture-fit questions.",
-      icon: MessageCircle,
-    },
-    {
-      id: "System Design",
-      title: "System Design",
-      description:
-        "Evaluate your ability to design scalable systems, make architectural decisions, and solve real-world engineering challenges.",
-      icon: Network,
-    },
-  ];
-
   const roles = [
   {
     id: "Software Engineer",
@@ -137,8 +103,6 @@ const Setup = () => {
 
   const difficulties = ["Easy", "Medium", "Hard"];
 
-  const questionCounts = [5, 10, 15];
-
   return (
     <>
     <SEO
@@ -170,84 +134,38 @@ const Setup = () => {
         {/* Content */}
         <div className="mx-auto w-full max-w-[1120px] px-4 py-8 pb-50 md:pb-32 md:px-16">
 
+          {/* ================= RESUME ALTERNATIVE ================= */}
+
+          <div className="mb-8 flex flex-col gap-3 rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3 sm:items-center">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#eff4ff] dark:bg-zinc-700 text-[#006c49] dark:text-emerald-400">
+                <FileText size={20} aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[#0b1c30] dark:text-zinc-100">
+                  Want questions tailored to your background?
+                </p>
+                <p className="text-xs text-[#424846] dark:text-zinc-300">
+                  Upload your PDF resume instead of choosing role and difficulty manually.
+                </p>
+              </div>
+            </div>
+
+            <Link
+              to="/setup/resume"
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg border border-[#006c49] dark:border-emerald-400 bg-[#eff4ff] dark:bg-zinc-700 px-4 py-2 text-sm font-semibold text-[#006c49] dark:text-emerald-400 transition-colors hover:bg-[#006c49] hover:text-white dark:hover:bg-emerald-500 dark:hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006c49] dark:focus-visible:outline-emerald-400"
+            >
+              Use my resume instead
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+
           {/* ================= INTERVIEW TYPE ================= */}
 
-          <section className="mb-8">
-
-            <div className="mb-2 flex items-center gap-2">
-
-              <Tags
-                size={20}
-                className="text-[#424846] dark:text-zinc-300"
-                />
-
-              <h2 className="text-xl font-semibold">
-                Interview Type
-              </h2>
-
-            </div>
-
-            <p className="mb-5 text-sm text-[#424846] dark:text-zinc-300">
-              Select the primary focus of your practice session.
-            </p>
-
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-              {interviewTypes.map((item) => {
-                const Icon = item.icon;
-                
-                const selected =
-                setup.interviewType === item.id;
-                
-                return (
-                  <button
-                  key={item.id}
-                  type="button"
-                  onClick={() =>
-                    selectOption("interviewType", item.id)
-                  }
-                  className={`relative rounded-xl border p-6 text-left transition-all duration-200 ${
-                    selected
-                    ? "border-[#006c49] dark:border-emerald-400 bg-[#eff4ff] dark:bg-zinc-700 shadow-md"
-                    : "border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 hover:shadow-sm"
-                  }`}
-                  >
-
-                    {/* Icon */}
-                    <div
-                      className={`mb-5 flex h-12 w-12 items-center justify-center rounded-full ${
-                        selected
-                        ? "border-2 border-[#006c49] dark:border-emerald-400 text-[#006c49] dark:text-emerald-400"
-                        : "bg-[#eff4ff] dark:bg-zinc-700 text-[#424846] dark:text-zinc-300"
-                      }`}
-                      >
-                      <Icon size={24} />
-                    </div>
-
-                    {/* Content */}
-                    <h3 className="mb-2 text-lg font-semibold text-[#0b1c30] dark:text-zinc-100">
-                      {item.title}
-                    </h3>
-
-                    <p className="text-sm leading-5 text-[#424846] dark:text-zinc-300">
-                      {item.description}
-                    </p>
-
-                    {/* Selected */}
-                    {selected && (
-                      <CheckCircle
-                      size={22}
-                      fill="#006c49"
-                      className="absolute right-5 top-5 text-white"
-                      />
-                    )}
-
-                  </button>
-                );
-              })}
-
-            </div>
-          </section>
+          <InterviewTypeSelector
+            value={setup.interviewType}
+            onChange={(value) => selectOption("interviewType", value)}
+          />
 
           <div className="my-8 h-px bg-[#c2c8c5]/40 dark:bg-zinc-600/40" />
 
@@ -384,53 +302,10 @@ const Setup = () => {
 
             {/* Question Count */}
 
-            <section>
-
-              <div className="mb-2 flex items-center gap-2">
-
-                <ListOrdered
-                  size={20}
-                  className="text-[#424846] dark:text-zinc-300"
-                  />
-
-                <h2 className="text-xl font-semibold">
-                  Number of Questions
-                </h2>
-
-              </div>
-
-              <p className="mb-4 text-sm text-[#424846] dark:text-zinc-300">
-                Choose how many questions you want.
-              </p>
-
-              <div className="flex w-fit rounded-lg border border-[#c2c8c5] dark:border-zinc-600 bg-[#eff4ff] dark:bg-zinc-700 p-1">
-
-                {questionCounts.map((count) => {
-                  
-                  const selected =
-                  setup.questionCount === count;
-                  
-                  return (
-                    <button
-                    key={count}
-                    type="button"
-                    onClick={() =>
-                      selectOption("questionCount", count)
-                    }
-                    className={`rounded-md px-5 py-2 text-sm font-semibold transition-all ${
-                      selected
-                      ? "bg-white dark:bg-zinc-800 text-[#051916] dark:text-zinc-100 shadow-sm"
-                      : "text-[#424846] dark:text-zinc-300 hover:text-[#051916] dark:hover:text-zinc-100"
-                    }`}
-                    >
-                      {count}
-                    </button>
-                  );
-                })}
-
-              </div>
-
-            </section>
+            <QuestionCountSelector
+              value={setup.questionCount}
+              onChange={(value) => selectOption("questionCount", value)}
+            />
 
           </div>
 

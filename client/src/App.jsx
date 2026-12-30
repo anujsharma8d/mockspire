@@ -4,6 +4,7 @@ import { Route,Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
 import Setup from './pages/Setup'
+import ResumeSetup from './pages/ResumeSetup'
 import Interview from './pages/Interview'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -34,6 +35,11 @@ function App() {
         <Route path='/setup' element={
           <ProtectedRoutes>
           <Setup/>
+          </ProtectedRoutes>
+          }/>
+        <Route path='/setup/resume' element={
+          <ProtectedRoutes>
+            <ResumeSetup/>
           </ProtectedRoutes>
           }/>
         <Route path='/interview/:sessionId' element={
