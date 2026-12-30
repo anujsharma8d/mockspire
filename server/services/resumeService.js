@@ -5,7 +5,7 @@ const HEADINGS = {
     experience: ["experience", "work experience", "professional experience", "internships"],
     projects: ["projects", "personal projects", "academic projects"],
     education: ["education", "academic background"],
-    certifications: ["certifications", "certificates", "licenses and certifications"]
+    certifications: ["certifications", "certificates", "licenses and certifications", "honors and certifications"]
 };
 
 // Other headings that end the section above them
