@@ -191,8 +191,8 @@ const Result = () => {
                   fill="none"
                   stroke="#ba1a1a"
                   strokeWidth="3.8"
-                  strokeLinecap="round"
-                  strokeDasharray={`${score * 10}, 100`}
+                  strokeLinecap="butt"
+                  strokeDasharray={`${score}, 100`}
                 />
               </svg>
 
