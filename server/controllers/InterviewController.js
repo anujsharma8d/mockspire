@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const InterviewQuestion = require("../models/InterviewQuestion");
 const InterviewSession = require("../models/InterviewSession");
 const { generateInterviewQuestions } = require("../services/geminiService");
@@ -215,7 +216,19 @@ const getFirstQuestion = async (req, res) => {
 
 const getInterview = async (req, res) => {
     try {
-        const interview = await InterviewSession.findById(req.params.sessionId).lean();
+        const { sessionId } = req.params;
+
+        if (!mongoose.isValidObjectId(sessionId)) {
+            return res.status(400).json({
+                message: "Invalid interview session ID"
+            });
+        }
+
+        const interview = await InterviewSession.findOne({
+            _id: sessionId,
+            user: req.user.id
+        }).lean();
+
         if (!interview) {
             return res.status(404).json({
                 message: "Interview not found"
