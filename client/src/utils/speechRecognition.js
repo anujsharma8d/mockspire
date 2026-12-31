@@ -5,6 +5,8 @@ const ERROR_MESSAGES = {
     "Speech recognition is blocked. Allow microphone access in your browser's site settings and try again.",
   "audio-capture": "No microphone was found. Connect one and try again.",
   "no-speech": "No speech was detected. Click Speak and try again.",
+  "language-not-supported":
+    "Your browser can't recognize speech in this interview's language. Type your answer instead.",
   network: "Speech recognition needs an internet connection. Check your connection and try again.",
 };
 

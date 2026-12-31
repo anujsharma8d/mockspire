@@ -49,9 +49,13 @@ Generate personalized interview questions based on:
 - Job role
 - Interview type
 - Difficulty level
+- Interview language
 
 ### Realistic Interview Practice
 Practice in a structured environment designed to simulate a real interview.
+
+### Multiple Interview Languages
+Practice in English, Spanish, French, German, or Brazilian Portuguese. Questions, follow-ups, speech recognition, and feedback use the language you pick. The rest of the interface stays in English.
 
 ### Speech-to-Text
 Answer questions out loud. Your spoken responses are converted into text using the browser's Web Speech API.
@@ -347,7 +351,7 @@ Planned improvements. Many of these are good places to contribute.
 - [ ] Resume-based interview generation
 - [ ] More detailed performance analytics
 - [ ] Personalized preparation plans
-- [ ] Multiple interview languages
+- [x] Multiple interview languages
 
 ---
 

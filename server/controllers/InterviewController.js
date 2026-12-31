@@ -3,6 +3,7 @@ const InterviewQuestion = require("../models/InterviewQuestion");
 const InterviewSession = require("../models/InterviewSession");
 const { generateInterviewQuestions } = require("../services/geminiService");
 const { getFallbackQuestion } = require("../services/fallbackQuestionBank");
+const { DEFAULT_LANGUAGE, isSupportedLanguage, resolveLanguage } = require("../services/languageService");
 const {
     normalizeResumeContext,
     hasSufficientResumeContext,
@@ -33,11 +34,13 @@ const startInterview = async (req, res) => {
         const resumeActive = hasSufficientResumeContext(normalizedResume);
         const role = req.body.role || (resumeActive ? "Resume-Based" : "");
         const difficulty = req.body.difficulty || (resumeActive ? "Medium" : "");
+        const language = req.body.language || DEFAULT_LANGUAGE;
         console.log("Interview setup received:", {
             interviewType,
             role,
             difficulty,
             questionCount,
+            language,
             isResumeBased: resumeActive
         });
 
@@ -47,11 +50,18 @@ const startInterview = async (req, res) => {
             });
         }
 
+        if (!isSupportedLanguage(language)) {
+            return res.status(400).json({
+                message: "Unsupported interview language"
+            });
+        }
+
         const prompt = buildInitialQuestionPrompt({
             interviewType,
             role,
             difficulty,
-            resumeContext: resumeActive ? normalizedResume : null
+            resumeContext: resumeActive ? normalizedResume : null,
+            language
         });
 
         let initialQuestionText = null;
@@ -77,7 +87,8 @@ const startInterview = async (req, res) => {
                 role,
                 interviewType,
                 difficulty,
-                resumeContext: normalizedResume
+                resumeContext: normalizedResume,
+                language
             });
             if (resumeFallback) {
                 initialQuestionText = resumeFallback.question;
@@ -89,7 +100,8 @@ const startInterview = async (req, res) => {
             const fallback = getFallbackQuestion({
                 role,
                 interviewType,
-                difficulty
+                difficulty,
+                language
             });
             initialQuestionText = fallback.question;
             console.log("Initial question selected from fallback bank:", initialQuestionText);
@@ -100,6 +112,7 @@ const startInterview = async (req, res) => {
             interviewType,
             role,
             difficulty,
+            language,
             questionCount,
             questionsAsked: 0,
             isResumeBased: resumeActive,
@@ -112,6 +125,7 @@ const startInterview = async (req, res) => {
             category: interviewType,
             role,
             difficulty,
+            language,
             question: initialQuestionText,
             source: "initial"
         });
@@ -202,7 +216,8 @@ const getFirstQuestion = async (req, res) => {
             totalQuestions: session.questionCount,
             interviewDetails: {
                 role: session.role,
-                interviewType: session.interviewType
+                interviewType: session.interviewType,
+                language: resolveLanguage(session.language)
             }
         });
 

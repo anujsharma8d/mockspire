@@ -1,5 +1,6 @@
 const InterviewQuestion = require("../models/InterviewQuestion");
 const { getFallbackQuestion } = require("./fallbackQuestionBank");
+const { DEFAULT_LANGUAGE, resolveLanguage } = require("./languageService");
 
 /**
  * Selects the best matching question from the question bank or curated fallback bank
@@ -19,6 +20,7 @@ const selectQuestionFromBank = async (criteria) => {
             excludeQuestionTexts = [],
             gaps = []
         } = criteria;
+        const language = resolveLanguage(criteria.language);
 
         // Adjust difficulty based on next action
         let targetDifficulty = difficulty;
@@ -32,6 +34,8 @@ const selectQuestionFromBank = async (criteria) => {
         const query = {
             role,
             difficulty: targetDifficulty,
+            // Questions saved before languages existed have no language and are English
+            language: language === DEFAULT_LANGUAGE ? { $in: [language, null] } : language,
             _id: { $nin: excludeQuestionIds }
         };
 
@@ -91,7 +95,8 @@ const selectQuestionFromBank = async (criteria) => {
             interviewType: category,
             difficulty: targetDifficulty,
             suggestedTopic,
-            excludeQuestions: excludeQuestionTexts
+            excludeQuestions: excludeQuestionTexts,
+            language
         });
 
         return fallback;
@@ -104,7 +109,8 @@ const selectQuestionFromBank = async (criteria) => {
             interviewType: criteria.category,
             difficulty: criteria.difficulty,
             suggestedTopic: criteria.suggestedTopic,
-            excludeQuestions: criteria.excludeQuestionTexts
+            excludeQuestions: criteria.excludeQuestionTexts,
+            language: criteria.language
         });
     }
 };
@@ -122,7 +128,8 @@ const createFollowUpQuestion = async (questionData) => {
             topic,
             role,
             category,
-            difficulty
+            difficulty,
+            language
         } = questionData;
 
         const followUpQuestion = await InterviewQuestion.create({
@@ -130,6 +137,7 @@ const createFollowUpQuestion = async (questionData) => {
             category: topic || category || "General",
             role: role || "Software Engineer",
             difficulty: difficulty || "Medium",
+            language: resolveLanguage(language),
             question,
             source: "followup",
             followUps: []

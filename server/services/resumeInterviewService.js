@@ -1,3 +1,5 @@
+const { buildLanguageInstruction, resolveLanguage, DEFAULT_LANGUAGE } = require("./languageService");
+
 const STOP_WORDS = new Set([
     "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
     "in", "on", "at", "to", "for", "of", "with", "by", "from", "and", "or",
@@ -114,7 +116,7 @@ function formatResumePromptSection(resumeContext) {
 function normalizeQuestionText(text) {
     return String(text || "")
         .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
         .replace(/\s+/g, " ")
         .trim();
 }
@@ -160,7 +162,8 @@ function isDuplicateQuestion(candidateQuestion, askedQuestions = []) {
     return false;
 }
 
-function buildInitialQuestionPrompt({ interviewType, role, difficulty, resumeContext }) {
+function buildInitialQuestionPrompt({ interviewType, role, difficulty, resumeContext, language }) {
+    const languageInstruction = buildLanguageInstruction(language, "the question");
     const resumeSection = formatResumePromptSection(resumeContext);
     if (resumeSection) {
         return `
@@ -186,7 +189,7 @@ function buildInitialQuestionPrompt({ interviewType, role, difficulty, resumeCon
                     }
                 ]
             }
-`;
+${languageInstruction}`;
     }
 
     return `
@@ -213,7 +216,7 @@ function buildInitialQuestionPrompt({ interviewType, role, difficulty, resumeCon
                     }
                 ]
             }
-`;
+${languageInstruction}`;
 }
 
 function buildResumeFallbackQuestion({
@@ -221,9 +224,15 @@ function buildResumeFallbackQuestion({
     interviewType = "Technical",
     difficulty = "Medium",
     resumeContext,
-    excludeQuestions = []
+    excludeQuestions = [],
+    language
 }) {
     if (!hasSufficientResumeContext(resumeContext)) {
+        return null;
+    }
+
+    // These templates are English only; other languages use the localized fallback questions
+    if (resolveLanguage(language) !== DEFAULT_LANGUAGE) {
         return null;
     }
 

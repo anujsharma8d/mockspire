@@ -3,6 +3,8 @@ const Answer = require("../models/Answer");
 const InterviewSession = require("../models/InterviewSession");
 const { generateInterviewFeedback } = require("../services/geminiService");
 const { formatResumePromptSection } = require("../services/resumeInterviewService");
+const { buildLanguageInstruction, resolveLanguage } = require("../services/languageService");
+const { getFallbackFeedback } = require("../services/localizedFallbacks");
 const mongoose = require("mongoose");
 
 const generateResult = async (req, res) => {
@@ -88,6 +90,11 @@ const generateResult = async (req, res) => {
             `;
         });
 
+        prompt += buildLanguageInstruction(
+            session?.language,
+            "every feedback and idealAnswer, and the overallFeedback,"
+        );
+
         let feedback = null;
 
         try {
@@ -100,20 +107,21 @@ const generateResult = async (req, res) => {
 
         // Resilient fallback: calculate feedback from stored answer evaluations if AI was unavailable
         if (!feedback || !feedback.questions || !Array.isArray(feedback.questions)) {
+            const fallbackFeedback = getFallbackFeedback(session?.language);
             let totalScore = 0;
             const fallbackQuestions = uniqueAnswers.map((item, idx) => {
                 const evalData = item.evaluation || {};
                 const qScore = typeof evalData.correctness === 'number' ? Math.round(evalData.correctness) : 7;
                 totalScore += qScore * 10;
 
-                const gaps = evalData.gaps && evalData.gaps.length > 0 ? ` Areas to review: ${evalData.gaps.join(', ')}.` : '';
+                const gaps = evalData.gaps && evalData.gaps.length > 0 ? ` ${fallbackFeedback.gaps(evalData.gaps.join(', '))}` : '';
 
                 return {
                     question: item.questionId?.question || `Question ${idx + 1}`,
                     answer: item.answer,
                     score: qScore,
-                    feedback: `Your response demonstrated relevant knowledge with a depth rating of ${evalData.depth || 7}/10 and clarity of ${evalData.clarity || 7}/10.${gaps}`,
-                    idealAnswer: "A complete, high-scoring answer clearly articulates the core concepts, gives practical examples, and addresses key trade-offs and edge cases."
+                    feedback: `${fallbackFeedback.answer({ depth: evalData.depth || 7, clarity: evalData.clarity || 7 })}${gaps}`,
+                    idealAnswer: fallbackFeedback.idealAnswer
                 };
             });
 
@@ -121,7 +129,7 @@ const generateResult = async (req, res) => {
 
             feedback = {
                 overallScore,
-                overallFeedback: `Good effort across the interview session. You demonstrated good foundational knowledge with an overall score of ${overallScore}%. Review the individual question feedback to target specific improvement areas.`,
+                overallFeedback: fallbackFeedback.overall(overallScore),
                 questions: fallbackQuestions
             };
         }
@@ -184,6 +192,7 @@ const getResult = async (req, res) => {
         res.status(200).json({
             ...result,
             duration: session.duration,
+            language: resolveLanguage(session.language),
             createdAt: session.createdAt
         });
 

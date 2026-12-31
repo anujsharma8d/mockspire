@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import InterviewTypeSelector from "./InterviewTypeSelector";
+import LanguageSelector from "./LanguageSelector";
 import QuestionCountSelector from "./QuestionCountSelector";
 import { INTERVIEW_TYPES, QUESTION_COUNTS } from "./setupOptions";
 
@@ -108,5 +109,28 @@ describe("QuestionCountSelector", () => {
 
     const disabledMatches = html.match(/disabled=""/g) || [];
     expect(disabledMatches).toHaveLength(3);
+  });
+});
+
+describe("LanguageSelector", () => {
+  const render = (props) =>
+    renderToStaticMarkup(createElement(LanguageSelector, { value: "en-US", onChange: () => {}, ...props }));
+
+  it("renders every language with aria-pressed matching the selected value", () => {
+    const html = render({ value: "fr-FR" });
+
+    const buttons = [...html.matchAll(/<button[^>]*lang="([^"]+)"[^>]*aria-pressed="(true|false)"/g)];
+    expect(buttons.map((match) => [match[1], match[2]])).toEqual([
+      ["en-US", "false"],
+      ["es-ES", "false"],
+      ["fr-FR", "true"],
+      ["de-DE", "false"],
+      ["pt-BR", "false"],
+    ]);
+    expect(html).toContain("Français");
+  });
+
+  it("sets disabled attribute on language buttons when disabled is true", () => {
+    expect(render({ disabled: true }).match(/disabled=""/g)).toHaveLength(5);
   });
 });

@@ -160,7 +160,8 @@ const submitAnswer = async (req, res) => {
                 previousAnswers: context.previousAnswers,
                 coveredTopics: context.coveredTopics,
                 recentQuestions: context.askedQuestionTexts,
-                resumeContext: resumeActive ? session.resumeContext : null
+                resumeContext: resumeActive ? session.resumeContext : null,
+                language: session.language
             });
 
             evaluation = aiResult.evaluation;
@@ -186,7 +187,8 @@ const submitAnswer = async (req, res) => {
                     topic: followUp.topic || evaluation?.suggestedTopic || session.interviewType,
                     role: session.role,
                     category: session.interviewType,
-                    difficulty: session.difficulty
+                    difficulty: session.difficulty,
+                    language: session.language
                 });
 
                 session.questions.push(nextQuestion._id);
@@ -217,7 +219,8 @@ const submitAnswer = async (req, res) => {
                     interviewType: session.interviewType,
                     difficulty: session.difficulty,
                     resumeContext: session.resumeContext,
-                    excludeQuestions: context.askedQuestionTexts
+                    excludeQuestions: context.askedQuestionTexts,
+                    language: session.language
                 })) ||
                 await selectQuestionFromBank({
                     interviewId: session._id,
@@ -228,7 +231,8 @@ const submitAnswer = async (req, res) => {
                     category: session.interviewType,
                     excludeQuestionIds: context.answeredQuestionIds,
                     excludeQuestionTexts: context.askedQuestionTexts,
-                    gaps: evaluation?.gaps || []
+                    gaps: evaluation?.gaps || [],
+                    language: session.language
                 });
 
             nextQuestion = await createFollowUpQuestion({
@@ -237,7 +241,8 @@ const submitAnswer = async (req, res) => {
                 topic: fallbackData.topic || session.interviewType,
                 role: session.role,
                 category: session.interviewType,
-                difficulty: fallbackData.difficulty || session.difficulty
+                difficulty: fallbackData.difficulty || session.difficulty,
+                language: session.language
             });
 
             session.questions.push(nextQuestion._id);
@@ -366,7 +371,8 @@ const submitAnswerStream = async (req, res) => {
                 difficulty: session.difficulty,
                 previousAnswers: context.previousAnswers,
                 recentQuestions: context.askedQuestionTexts,
-                resumeContext: resumeActive ? session.resumeContext : null
+                resumeContext: resumeActive ? session.resumeContext : null,
+                language: session.language
             }, (chunk) => {
                 sendEvent("chunk", { text: chunk });
             });
@@ -384,7 +390,8 @@ const submitAnswerStream = async (req, res) => {
                 topic: session.interviewType,
                 role: session.role,
                 category: session.interviewType,
-                difficulty: session.difficulty
+                difficulty: session.difficulty,
+                language: session.language
             });
             session.questions.push(nextQuestion._id);
         } else {
@@ -395,7 +402,8 @@ const submitAnswerStream = async (req, res) => {
                     interviewType: session.interviewType,
                     difficulty: session.difficulty,
                     resumeContext: session.resumeContext,
-                    excludeQuestions: context.askedQuestionTexts
+                    excludeQuestions: context.askedQuestionTexts,
+                    language: session.language
                 })) ||
                 await selectQuestionFromBank({
                     interviewId: session._id,
@@ -403,7 +411,8 @@ const submitAnswerStream = async (req, res) => {
                     role: session.role,
                     category: session.interviewType,
                     excludeQuestionIds: context.answeredQuestionIds,
-                    excludeQuestionTexts: context.askedQuestionTexts
+                    excludeQuestionTexts: context.askedQuestionTexts,
+                    language: session.language
                 });
 
             // Stream fallback tokens
@@ -418,7 +427,8 @@ const submitAnswerStream = async (req, res) => {
                 topic: fallbackData.topic || session.interviewType,
                 role: session.role,
                 category: session.interviewType,
-                difficulty: fallbackData.difficulty || session.difficulty
+                difficulty: fallbackData.difficulty || session.difficulty,
+                language: session.language
             });
             session.questions.push(nextQuestion._id);
         }

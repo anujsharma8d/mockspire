@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { INTERVIEW_LANGUAGES, DEFAULT_LANGUAGE } = require("../services/languageService");
 
 const InterviewSessionSchema = new mongoose.Schema({
     user: {
@@ -17,6 +18,11 @@ const InterviewSessionSchema = new mongoose.Schema({
     difficulty: {
         type: String,
         required: true
+    },
+    language: {
+        type: String,
+        enum: Object.keys(INTERVIEW_LANGUAGES),
+        default: DEFAULT_LANGUAGE
     },
     questionCount: {
         type: Number,

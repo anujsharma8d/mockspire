@@ -3,6 +3,8 @@
  * overloaded (429/503), or experiencing excessive traffic spikes.
  */
 
+const { getLocalizedQuestions } = require("./localizedFallbacks");
+
 const FALLBACK_BANK = {
     // -------------------------------------------------------------------------
     // FRONTEND DEVELOPER
@@ -244,6 +246,7 @@ const FALLBACK_BANK = {
  * @param {string} options.difficulty
  * @param {string} [options.suggestedTopic]
  * @param {string[]} [options.excludeQuestions]
+ * @param {string} [options.language] - BCP-47 tag; defaults to English
  * @returns {{ question: string, topic: string, difficulty: string, category: string }}
  */
 const getFallbackQuestion = (options = {}) => {
@@ -252,7 +255,8 @@ const getFallbackQuestion = (options = {}) => {
         interviewType = "Technical",
         difficulty = "Medium",
         suggestedTopic = "",
-        excludeQuestions = []
+        excludeQuestions = [],
+        language
     } = options;
 
     const normalizedExcludes = (excludeQuestions || []).map(q => q.toLowerCase().trim());
@@ -260,8 +264,12 @@ const getFallbackQuestion = (options = {}) => {
     // 1. Determine the category pool
     let pool = [];
 
+    const localizedQuestions = getLocalizedQuestions(language, interviewType);
+
     // Check if interviewType is Behavioral or HR directly
-    if (interviewType === "Behavioral" && FALLBACK_BANK["Behavioral"]) {
+    if (localizedQuestions) {
+        pool = [...localizedQuestions];
+    } else if (interviewType === "Behavioral" && FALLBACK_BANK["Behavioral"]) {
         const diffPool = FALLBACK_BANK["Behavioral"][difficulty] || FALLBACK_BANK["Behavioral"]["Medium"];
         pool = [...diffPool];
     } else if (interviewType === "HR" && FALLBACK_BANK["HR"]) {

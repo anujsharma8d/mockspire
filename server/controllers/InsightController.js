@@ -47,6 +47,7 @@ FOCUS AREAS:
 - Do not invent weaknesses.
 
 The descriptions should be specific to this candidate and based only on the provided feedback.
+Write the names and descriptions in English, even if some of the feedback is in another language.
 
 Return ONLY valid JSON in this exact format:
 

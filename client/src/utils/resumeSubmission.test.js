@@ -18,6 +18,7 @@ function createBaseParams(overrides = {}) {
     cachedParsedResume: null,
     interviewType: "Technical",
     questionCount: 10,
+    language: "es-ES",
     parseResumeFn: vi.fn().mockResolvedValue(SAMPLE_PARSED_RESUME),
     startInterviewFn: vi
       .fn()
@@ -71,6 +72,7 @@ describe("submitResumeInterviewSetup", () => {
     expect(params.startInterviewFn).toHaveBeenCalledWith({
       interviewType: "Technical",
       questionCount: 10,
+      language: "es-ES",
       resumeData: SAMPLE_PARSED_RESUME,
     });
     expect(params.navigate).toHaveBeenCalledWith("/interview/session-42");

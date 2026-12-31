@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { toast } from 'react-toastify';
 import { appendTranscript, getSpeechErrorMessage } from "../utils/speechRecognition";
+import { DEFAULT_LANGUAGE } from "../utils/interviewLanguages";
 
-const useSpeechRecognition = () => {
+/** @param {string} language - BCP-47 tag of the language that is spoken */
+const useSpeechRecognition = (language = DEFAULT_LANGUAGE) => {
     const [isListening, setIsListening] = useState(false);
     const [transcript, setTranscript] = useState("");
 
@@ -29,7 +31,7 @@ const useSpeechRecognition = () => {
 
         recognition.continuous = true;
         recognition.interimResults = true;
-        recognition.lang = "en-US";
+        recognition.lang = language;
 
         recognitionRef.current = recognition;
         activeRecognitionRef.current = recognition;
