@@ -11,7 +11,11 @@ const deleteAccountService = async(userId) => {
     const session = await mongoose.startSession()
     try{
         await session.withTransaction(async()=>{
-            await InterviewQuestion.deleteMany({user: userId}).session(session);
+            // InterviewQuestion has no user field, so find questions through the user's sessions
+            const interviews = await InterviewSession.find({user: userId}).select("_id").session(session).lean();
+            const interviewIds = interviews.map((interview) => interview._id);
+
+            await InterviewQuestion.deleteMany({interviewId: {$in: interviewIds}}).session(session);
             await Answer.deleteMany({user: userId}).session(session);
             await Result.deleteMany({user: userId}).session(session);
             await UserInsight.deleteMany({user: userId}).session(session);
