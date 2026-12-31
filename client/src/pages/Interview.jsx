@@ -16,6 +16,7 @@ import useSpeechRecognition from "../hooks/useSpeechRecognition";
 import useQuestionStream from "../hooks/useQuestionStream";
 import Loader from '../components/Loader'
 import SEO from '../components/SEO'
+import { getLoadedNextQuestion } from '../utils/interviewNavigation'
 import { toast } from 'react-toastify';
 
 
@@ -93,6 +94,15 @@ const Interview = () => {
         ...prev,
         [currentQuestion._id]: currentAnswer
       }))
+
+      // Revisiting an earlier question: move on to the one already asked after it
+      const loadedQuestion = getLoadedNextQuestion(questionHistory, currentQuestionNumber)
+      if(loadedQuestion){
+        setCurrentQuestion(loadedQuestion)
+        setCurrentQuestionNumber(prev => prev + 1)
+        setCurrentAnswer(allAnswers[loadedQuestion._id] || "")
+        return
+      }
 
       if(res.data.isLastQuestion){
         // This was the last question, stay on it
