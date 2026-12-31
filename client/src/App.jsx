@@ -27,11 +27,7 @@ function App() {
           <Dashboard/>
           </ProtectedRoutes>
           }/>
-        <Route path='/faq' element={
-          <ProtectedRoutes>
-          <FAQ/>
-          </ProtectedRoutes>
-          }/>
+        <Route path='/faq' element={<FAQ/>}/>
         <Route path='/setup' element={
           <ProtectedRoutes>
           <Setup/>

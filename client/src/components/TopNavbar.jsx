@@ -1,5 +1,5 @@
 import {CircleHelp, LogOut} from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 const TopNavbar = ({ user }) => {
@@ -16,11 +16,10 @@ const TopNavbar = ({ user }) => {
       <div className="flex items-center gap-2 sm:gap-4">
         
 
-        <button className="rounded-full p-2 text-[#424846] dark:text-zinc-300 hover:bg-[#eff4ff] dark:hover:bg-zinc-700"
-          onClick={() => navigate("/faq")}
-        >
-          <CircleHelp size={20} />
-        </button>
+        <NavLink to="/faq" className="flex items-center gap-1 rounded-full p-2 text-sm font-medium text-[#424846] dark:text-zinc-300 hover:bg-[#eff4ff] dark:hover:bg-zinc-700">
+          <CircleHelp size={20} aria-hidden="true" />
+          <span>FAQ</span>
+        </NavLink>
 
         <div className="relative">
   <button
