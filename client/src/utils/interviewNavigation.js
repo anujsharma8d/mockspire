@@ -1,10 +1,14 @@
 /**
- * Returns the question that follows the current one if it was already loaded,
- * or null when the candidate is on the latest question.
+ * Adds the question returned by the server to the loaded ones, unless it is
+ * already there. The server counts every question it creates, so keeping all of
+ * them stops the page from falling behind the server's question count.
  *
  * @param {Array<Object>} questionHistory - Questions in the order they were asked
- * @param {number} currentQuestionNumber - 1-based position of the current question
+ * @param {Object} [nextQuestion] - Question returned after submitting an answer
  */
-export function getLoadedNextQuestion(questionHistory, currentQuestionNumber) {
-  return questionHistory[currentQuestionNumber] ?? null;
+export function addLoadedQuestion(questionHistory, nextQuestion) {
+  if (!nextQuestion || questionHistory.some(({ _id }) => _id === nextQuestion._id)) {
+    return questionHistory;
+  }
+  return [...questionHistory, nextQuestion];
 }
