@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { toast } from 'react-toastify';
+import { appendTranscript, getSpeechErrorMessage } from "../utils/speechRecognition";
 
 const useSpeechRecognition = () => {
     const [isListening, setIsListening] = useState(false);
@@ -8,9 +9,11 @@ const useSpeechRecognition = () => {
     const recognitionRef = useRef(null);
     const shouldListenRef = useRef(false);
     const finalTranscriptRef = useRef("");
+    // Recognition whose results are still wanted; results can arrive after stop()
+    const activeRecognitionRef = useRef(null);
 
-
-    const startListening = () => {
+    /** @param {string} existingText - Text to keep in front of the new transcript */
+    const startListening = (existingText = "") => {
         const SpeechRecognition =
             window.SpeechRecognition ||
             window.webkitSpeechRecognition;
@@ -29,6 +32,7 @@ const useSpeechRecognition = () => {
         recognition.lang = "en-US";
 
         recognitionRef.current = recognition;
+        activeRecognitionRef.current = recognition;
         shouldListenRef.current = true
 
         finalTranscriptRef.current = ""
@@ -39,6 +43,8 @@ const useSpeechRecognition = () => {
         };
 
         recognition.onresult = (event) => {
+            if (activeRecognitionRef.current !== recognition) return;
+
             let intrimText = "";
 
             for (let i = event.resultIndex;i < event.results.length;i++){
@@ -53,7 +59,7 @@ const useSpeechRecognition = () => {
                 }
             }
 
-            setTranscript(finalTranscriptRef.current+intrimText);
+            setTranscript(appendTranscript(existingText, finalTranscriptRef.current+intrimText));
         };
 
         recognition.onerror = (event) => {
@@ -61,6 +67,8 @@ const useSpeechRecognition = () => {
                 "Speech recognition error:",
                 event.error
             );
+            const message = getSpeechErrorMessage(event.error);
+            if (message) toast.error(message);
             shouldListenRef.current = false
             setIsListening(false);
         };
@@ -97,6 +105,7 @@ const useSpeechRecognition = () => {
     };
 
     const resetTranscript = () => {
+        activeRecognitionRef.current = null;
         finalTranscriptRef.current = "";
         setTranscript("");
     };
