@@ -1,6 +1,7 @@
 const { GoogleGenAI } = require("@google/genai");
 const { callGeminiWithRetry } = require("./geminiRetry");
 const { formatResumePromptSection } = require("./resumeInterviewService");
+const { buildLanguageInstruction } = require("./languageService");
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
@@ -26,7 +27,8 @@ const evaluateAndGenerateFollowUp = async (context) => {
         previousAnswers = [],
         coveredTopics = [],
         recentQuestions = [],
-        resumeContext = null
+        resumeContext = null,
+        language
     } = context;
 
     const resumeSection = formatResumePromptSection(resumeContext);
@@ -77,7 +79,7 @@ Return ONLY valid JSON in this exact structure:
     "question": "<ONE self-contained follow-up question>",
     "topic": "<topic tested>"
   }
-}`;
+}${buildLanguageInstruction(language, "the follow-up question and every gap")}`;
 
     const executeCall = async () => {
         console.log("Executing unified Gemini evaluation & follow-up call...");
@@ -133,7 +135,8 @@ const streamFollowUpQuestion = async (context, onChunk) => {
         difficulty,
         previousAnswers = [],
         recentQuestions = [],
-        resumeContext = null
+        resumeContext = null,
+        language
     } = context;
 
     const resumeSection = formatResumePromptSection(resumeContext);
@@ -146,7 +149,7 @@ Candidate Answer: "${candidateAnswer}"
 ${resumeSection ? `${resumeSection}\n\n` : ''}${previousAnswers.length > 0 ? `Recent Q&As:\n${previousAnswers.slice(-3).map((qa, i) => `Q: ${qa.question}\nA: ${qa.answer}`).join('\n\n')}\n` : ''}
 ${recentQuestions.length > 0 ? `Already Asked:\n${recentQuestions.slice(-5).map(q => `- ${q}`).join('\n')}\n` : ''}
 
-Generate ONLY the single next follow-up interview question as plain text. Do not wrap in JSON or quotes. Do not include introductory phrases. Return only the question.`;
+Generate ONLY the single next follow-up interview question as plain text. Do not wrap in JSON or quotes. Do not include introductory phrases. Return only the question.${buildLanguageInstruction(language, "the question")}`;
 
     const executeStream = async () => {
         console.log("Starting Gemini question streaming...");

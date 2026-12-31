@@ -45,7 +45,9 @@ const generatePdf = (data) => {
     /* Interview Role, Date & Duration */
     pdf.setFontSize(14);
     pdf.setFont("roboto", "normal");
-    pdf.text(`${data.role || "Not specified"} . ${formattedDate} . ${data.duration || "—"}`, 20, 50);
+    const details = [data.role || "Not specified", formattedDate, data.duration || "—"];
+    if (data.language) details.push(data.language);
+    pdf.text(details.join(" . "), 20, 50);
 
     /* Overall Score & AI Executive Summary title */
     pdf.setFont("helvetica", "bold");

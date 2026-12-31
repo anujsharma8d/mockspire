@@ -21,6 +21,7 @@ describe("getSpeechErrorMessage", () => {
     expect(getSpeechErrorMessage("not-allowed")).toMatch(/allow it in your browser/i);
     expect(getSpeechErrorMessage("audio-capture")).toMatch(/no microphone/i);
     expect(getSpeechErrorMessage("no-speech")).toMatch(/no speech/i);
+    expect(getSpeechErrorMessage("language-not-supported")).toMatch(/type your answer/i);
   });
 
   it("falls back for unknown codes and stays silent when aborted", () => {

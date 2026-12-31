@@ -1,9 +1,10 @@
-const buildReportData = (result, role) => {
+const buildReportData = (result, role, language = "") => {
     const reportResult = result && typeof result === "object" ? result : {};
     const questions = Array.isArray(reportResult.questions) ? reportResult.questions : [];
 
     return {
         role: typeof role === "string" && role.trim() ? role.trim() : "Not specified",
+        language,
         interviewDate: reportResult.createdAt ?? null,
         duration: reportResult.duration ?? null,
         overallScore: reportResult.overallScore ?? 0,

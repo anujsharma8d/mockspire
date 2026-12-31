@@ -142,6 +142,13 @@ describe("generatePdf", () => {
     });
   });
 
+  it("shows the interview language next to the role, date and duration", () => {
+    generatePdf({ role: "HR", interviewDate: "2026-11-23T10:00:00.000Z", duration: "01:00", language: "Spanish" });
+
+    const renderedTexts = mockPdfInstance.text.mock.calls.map((call) => call[0]);
+    expect(renderedTexts).toContain("HR . 23 Nov 2026 . 01:00 . Spanish");
+  });
+
   it("does not mutate input reportData or affect DOM state when generating PDF", () => {
     const originalData = {
       role: "Frontend Developer",

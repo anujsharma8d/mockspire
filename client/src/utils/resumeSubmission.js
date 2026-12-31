@@ -29,6 +29,7 @@ export async function submitResumeInterviewSetup({
   cachedParsedResume = null,
   interviewType,
   questionCount,
+  language,
   parseResumeFn,
   startInterviewFn,
   onParsedResume,
@@ -69,6 +70,7 @@ export async function submitResumeInterviewSetup({
     const response = await startInterviewFn({
       interviewType,
       questionCount,
+      language,
       resumeData: parsedResume,
     });
 

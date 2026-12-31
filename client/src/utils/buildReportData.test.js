@@ -19,8 +19,9 @@ describe("buildReportData", () => {
       questions: mockQuestions,
     };
 
-    const report = buildReportData(mockResult, "Frontend Developer");
+    const report = buildReportData(mockResult, "Frontend Developer", "Spanish");
 
+    expect(report.language).toBe("Spanish");
     expect(report.role).toBe("Frontend Developer");
     expect(report.interviewDate).toBe("2026-11-23T10:00:00.000Z");
     expect(report.duration).toBe("04:15");

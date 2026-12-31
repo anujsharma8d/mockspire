@@ -17,6 +17,7 @@ import useQuestionStream from "../hooks/useQuestionStream";
 import Loader from '../components/Loader'
 import SEO from '../components/SEO'
 import { addLoadedQuestion } from '../utils/interviewNavigation'
+import { DEFAULT_LANGUAGE, getLanguageName } from '../utils/interviewLanguages'
 import { toast } from 'react-toastify';
 
 
@@ -33,6 +34,7 @@ const Interview = () => {
   const [allAnswers, setAllAnswers] = useState({})
   const [role, setRole] = useState("")
   const [interviewType, setInterviewType] = useState("")
+  const [language, setLanguage] = useState(DEFAULT_LANGUAGE)
   const [submitting, setSubmitting] = useState(false);
   const [totalQuestions, setTotalQuestions] = useState(0);
   const [currentQuestionNumber, setCurrentQuestionNumber] = useState(1);
@@ -49,7 +51,7 @@ const Interview = () => {
     startListening,
     stopListening,
     resetTranscript
-  } = useSpeechRecognition();
+  } = useSpeechRecognition(language);
 
   useEffect(() => {
     const fetchFirstQuestion = async () => {
@@ -60,6 +62,7 @@ const Interview = () => {
         setQuestionHistory([res.data.question])
         setRole(res.data.interviewDetails.role)
         setInterviewType(res.data.interviewDetails.interviewType)
+        setLanguage(res.data.interviewDetails.language || DEFAULT_LANGUAGE)
         // No answers exist yet when the first question loads
         setCurrentAnswer("")
       } catch (err) {
@@ -267,7 +270,7 @@ const Interview = () => {
         <div className="hidden md:block">
 
           <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-[#424846] dark:text-zinc-300">
-            Live AI Interview • {role} • {interviewType}
+            Live AI Interview • {role} • {interviewType} • {getLanguageName(language)}
           </h2>
 
         </div>
@@ -311,7 +314,7 @@ const Interview = () => {
               title={isStreaming ? "Click to reveal full question" : ""}
             >
 
-              <p className="text-lg font-medium leading-7 text-[#051916] dark:text-zinc-100">
+              <p lang={language} className="text-lg font-medium leading-7 text-[#051916] dark:text-zinc-100">
                 {displayedQuestion}
                 {isStreaming && (
                   <span className="inline-block w-1.5 h-5 ml-1 bg-[#006c49] dark:bg-emerald-400 animate-pulse align-middle" />
@@ -355,6 +358,7 @@ const Interview = () => {
             </label>
 
             <textarea
+              lang={language}
               value={currentAnswer}
               onChange={(e) => setCurrentAnswer(e.target.value)}
               readOnly={isListening}

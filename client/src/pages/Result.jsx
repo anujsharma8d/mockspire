@@ -5,6 +5,7 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   Timer,
+  Languages,
   Download,
   BarChart3,
   Lightbulb,
@@ -16,6 +17,7 @@ import Loader from '../components/Loader';
 import SEO from '../components/SEO';
 import buildReportData from '../utils/buildReportData';
 import generatePdf from '../utils/generatePdf'
+import { getLanguageName } from '../utils/interviewLanguages'
 
 
 const Result = () => {
@@ -53,7 +55,7 @@ const Result = () => {
 
   const handleDownloadPdf = () => {
   if (!result || !isRoleLoaded) return;
-  const report = buildReportData(result, role);
+  const report = buildReportData(result, role, getLanguageName(result.language));
   generatePdf(report);
   };
 
@@ -122,6 +124,11 @@ const Result = () => {
               <span className="flex items-center gap-1">
                 <Timer size={16} />
                 {result.duration || "—"}
+              </span>
+
+              <span className="flex items-center gap-1">
+                <Languages size={16} />
+                {getLanguageName(result.language)}
               </span>
 
             </div>

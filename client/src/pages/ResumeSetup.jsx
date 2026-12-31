@@ -18,7 +18,9 @@ import MobileBottomNav from "../components/MobileBottomNav";
 import SEO from "../components/SEO";
 import Sidebar from "../components/Sidebar";
 import InterviewTypeSelector from "../components/setup/InterviewTypeSelector";
+import LanguageSelector from "../components/setup/LanguageSelector";
 import QuestionCountSelector from "../components/setup/QuestionCountSelector";
+import { DEFAULT_LANGUAGE } from "../utils/interviewLanguages";
 import {
   formatFileSize,
   validateResumeFiles,
@@ -39,6 +41,7 @@ const ResumeSetup = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [interviewType, setInterviewType] = useState("");
   const [questionCount, setQuestionCount] = useState("");
+  const [language, setLanguage] = useState(DEFAULT_LANGUAGE);
   const [submittingStep, setSubmittingStep] = useState("");
 
   const isSubmitting = Boolean(submittingStep);
@@ -184,6 +187,7 @@ const ResumeSetup = () => {
         cachedParsedResume: parsedResume,
         interviewType,
         questionCount,
+        language,
         parseResumeFn: parseResume,
         startInterviewFn: interviewApi.startInterview,
         onParsedResume: setParsedResume,
@@ -265,7 +269,7 @@ const ResumeSetup = () => {
           </div>
 
           {/* Content */}
-          <div className="mx-auto w-full max-w-[1120px] px-4 py-8 pb-50 lg:pb-32 lg:px-16">
+          <div className="mx-auto w-full max-w-[1120px] px-4 py-8 pb-64 lg:pb-32 lg:px-16">
             {/* ================= RESUME UPLOAD ================= */}
             <section className="mb-8" aria-labelledby={uploadHeadingId}>
               <div className="mb-2 flex items-center gap-2">
@@ -433,6 +437,15 @@ const ResumeSetup = () => {
             <QuestionCountSelector
               value={questionCount}
               onChange={handleQuestionCountChange}
+              disabled={isSubmitting}
+            />
+
+            <div className="my-8 h-px bg-[#c2c8c5]/40 dark:bg-zinc-600/40" />
+
+            {/* ================= LANGUAGE ================= */}
+            <LanguageSelector
+              value={language}
+              onChange={setLanguage}
               disabled={isSubmitting}
             />
           </div>

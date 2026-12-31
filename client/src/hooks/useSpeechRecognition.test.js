@@ -22,9 +22,9 @@ vi.mock("react-toastify", () => ({ toast: { error: vi.fn() } }));
 import { toast } from "react-toastify";
 import * as speechModule from "./useSpeechRecognition";
 
-const render = () => {
+const render = (language) => {
   runtime.cursor = 0;
-  return speechModule.default();
+  return speechModule.default(language);
 };
 
 const speak = (recognition, text, isFinal = true) =>
@@ -56,6 +56,14 @@ describe("useSpeechRecognition", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("recognizes speech in the interview language, or English by default", () => {
+    render("pt-BR").startListening();
+    render("pt-BR").stopListening();
+    render().startListening();
+
+    expect(recognitions.map((recognition) => recognition.lang)).toEqual(["pt-BR", "en-US"]);
   });
 
   it("appends interim and final speech to the text that was already typed", () => {
@@ -97,7 +105,7 @@ describe("useSpeechRecognition", () => {
     expect(render().transcript).toBe("");
   });
 
-  it.each(["not-allowed", "audio-capture", "no-speech"])(
+  it.each(["not-allowed", "audio-capture", "no-speech", "language-not-supported"])(
     "shows a toast and stops listening on %s",
     (error) => {
       render().startListening("");
