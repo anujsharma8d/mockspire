@@ -24,7 +24,7 @@ const ProtectedRoutes = ({children}) => {
                 })
 
                 setAuthenticated(true)
-            }catch (error) {
+            }catch {
                 console.log("Invalid or expired token");
 
                 localStorage.removeItem("token");

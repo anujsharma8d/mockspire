@@ -21,23 +21,22 @@ const RecentActivity = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const fetchRecentResults = async () => {
+      try {
+
+        const res = await getRecentResults();
+
+        console.log(res)
+        setRecentResults(res.data.limitedresults || [])
+      } catch (err) {
+        console.log(err)
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchRecentResults()
   }, [])
-
-
-  const fetchRecentResults = async () => {
-    try {
-
-      const res = await getRecentResults();
-
-      console.log(res)
-      setRecentResults(res.data.limitedresults || [])
-    } catch (err) {
-      console.log(err)
-    } finally {
-      setLoading(false);
-    }
-  }
 
   const getIcon = (role) => {
     switch (role) {

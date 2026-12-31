@@ -36,6 +36,7 @@ const Interview = () => {
   const [submitting, setSubmitting] = useState(false);
   const [totalQuestions, setTotalQuestions] = useState(0);
   const [currentQuestionNumber, setCurrentQuestionNumber] = useState(1);
+  const [appliedTranscript, setAppliedTranscript] = useState("");
 
   const { displayedText: displayedQuestion, isStreaming, skipStreaming } = useQuestionStream(
     currentQuestion?.question,
@@ -50,23 +51,23 @@ const Interview = () => {
     resetTranscript
   } = useSpeechRecognition();
 
-  const fetchFirstQuestion = async () => {
-    try {
-      const res = await interviewApi.getFirstQuestion(sessionId);
-      setCurrentQuestion(res.data.question)
-      setTotalQuestions(res.data.totalQuestions)
-      setQuestionHistory([res.data.question])
-      setRole(res.data.interviewDetails.role)
-      setInterviewType(res.data.interviewDetails.interviewType)
-      // Initialize answer for first question
-      setCurrentAnswer(allAnswers[res.data.question._id] || "")
-    } catch (err) {
-      console.log(err);
-      toast.error("Failed to load interview question")
-    }
-  }
-
   useEffect(() => {
+    const fetchFirstQuestion = async () => {
+      try {
+        const res = await interviewApi.getFirstQuestion(sessionId);
+        setCurrentQuestion(res.data.question)
+        setTotalQuestions(res.data.totalQuestions)
+        setQuestionHistory([res.data.question])
+        setRole(res.data.interviewDetails.role)
+        setInterviewType(res.data.interviewDetails.interviewType)
+        // No answers exist yet when the first question loads
+        setCurrentAnswer("")
+      } catch (err) {
+        console.log(err);
+        toast.error("Failed to load interview question")
+      }
+    }
+
     if(sessionId){
       fetchFirstQuestion();
     }
@@ -141,8 +142,6 @@ const Interview = () => {
   }
 
   useEffect(() => {
-    setSeconds(0)
-
     const interval = setInterval(() => {
       setSeconds((prev) => prev + 1)
     }, 1000);
@@ -216,11 +215,13 @@ const Interview = () => {
     }
   }
 
-  useEffect(() => {
+  // Copy each new transcript into the answer while rendering, without an extra effect pass
+  if (transcript !== appliedTranscript) {
+    setAppliedTranscript(transcript);
     if (transcript) {
       setCurrentAnswer(transcript);
     }
-  }, [transcript]);
+  }
 
   if (!currentQuestion) {
     return (
