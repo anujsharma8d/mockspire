@@ -18,24 +18,24 @@ const Insights = () => {
   const [basedOnInterviews, setBasedOnInterviews] = useState(0);
 
   useEffect(() => {
+    const fetchInsights = async () => {
+      try {
+        const res = await insightApi.getInsight()
+        console.log("INSIGHT RESPONSE:", res.data);
+        setCoreStrengths(res.data.coreStrengths)
+        setFocusAreas(res.data.focusAreas)
+        setBasedOnInterviews(res.data.basedOnInterviews);
+
+      } catch (err) {
+        setError(true);
+        console.log(err)
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchInsights();
   }, [])
-
-  const fetchInsights = async () => {
-    try {
-      const res = await insightApi.getInsight()
-      console.log("INSIGHT RESPONSE:", res.data);
-      setCoreStrengths(res.data.coreStrengths)
-      setFocusAreas(res.data.focusAreas)
-      setBasedOnInterviews(res.data.basedOnInterviews);
-
-    } catch (err) {
-      setError(true);
-      console.log(err)
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <div className="flex min-w-0 flex-col gap-6 lg:col-span-4">

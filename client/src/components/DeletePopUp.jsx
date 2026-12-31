@@ -1,4 +1,4 @@
-import { useState,useEffect } from 'react'
+import { useState } from 'react'
 import deleteAccount from '../api/userapi'
 import { useNavigate } from 'react-router-dom'
 

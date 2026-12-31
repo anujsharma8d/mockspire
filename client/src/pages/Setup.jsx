@@ -1,5 +1,5 @@
 import { useState } from "react";
-import interviewApi from "../api/interviewapi";
+import { startInterview } from "../utils/startInterview";
 import { Link, useNavigate } from "react-router-dom";
 import MobileBottomNav from "../components/MobileBottomNav";
 
@@ -56,13 +56,11 @@ const Setup = () => {
       setLoading(true)
       console.log("Sending setup:", setup);
 
-      const response = await interviewApi.startInterview(setup);
+      const sessionId = await startInterview(setup);
 
-      const sessionId = response.data.sessionId;
-
-      navigate(`/interview/${sessionId}`);
-    } catch (err) {
-      console.log(err);
+      if (sessionId) {
+        navigate(`/interview/${sessionId}`);
+      }
     } finally{
       setLoading(false)
     }

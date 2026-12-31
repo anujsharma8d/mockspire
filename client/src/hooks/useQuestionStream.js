@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 /**
  * Custom hook to stream question text with a natural conversational typewriter effect.
@@ -13,57 +13,31 @@ import { useState, useEffect, useRef, useCallback } from "react";
 export const useQuestionStream = (fullText = "", questionId = null, options = {}) => {
   const { wordDelayMs = 28, enabled = true } = options;
 
-  const [displayedText, setDisplayedText] = useState("");
-  const [isStreaming, setIsStreaming] = useState(false);
+  const streamKey = `${questionId}:${fullText}`;
+  const [progress, setProgress] = useState({ streamKey: null, text: "" });
 
-  // Track already streamed question IDs so we don't re-stream on "Previous" or back-navigation
-  const streamedIds = useRef(new Set());
-  const timerRef = useRef(null);
+  // Track already streamed questions so we don't re-stream on "Previous" or back-navigation
+  const [streamedKeys, setStreamedKeys] = useState(() => new Set());
+
+  const isStreaming = Boolean(fullText) && enabled && !streamedKeys.has(streamKey);
 
   const skipStreaming = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    setDisplayedText(fullText || "");
-    setIsStreaming(false);
-    if (questionId) {
-      streamedIds.current.add(questionId);
-    }
-  }, [fullText, questionId]);
+    setStreamedKeys((keys) => new Set(keys).add(streamKey));
+  }, [streamKey]);
 
   useEffect(() => {
-    // Clear any active timer on update
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-
-    if (!fullText) {
-      setDisplayedText("");
-      setIsStreaming(false);
-      return;
-    }
-
-    // If disabled or already streamed in this session, show immediately
-    if (!enabled || (questionId && streamedIds.current.has(questionId))) {
-      setDisplayedText(fullText);
-      setIsStreaming(false);
-      return;
-    }
+    if (!isStreaming) return;
 
     // Split into tokens preserving whitespace (e.g., words and spaces)
     const tokens = fullText.split(/(\s+)/);
     let index = 0;
     let accumulated = "";
-
-    setIsStreaming(true);
-    setDisplayedText("");
+    let timer = null;
 
     const step = () => {
       if (index < tokens.length) {
         accumulated += tokens[index];
-        setDisplayedText(accumulated);
+        setProgress({ streamKey, text: accumulated });
         index++;
 
         // Add a slight micro-pause after punctuation for natural cadence
@@ -71,28 +45,21 @@ export const useQuestionStream = (fullText = "", questionId = null, options = {}
         const isPunctuation = /[.?!,]$/.test(lastToken.trim());
         const delay = isPunctuation ? wordDelayMs + 40 : wordDelayMs;
 
-        timerRef.current = setTimeout(step, delay);
+        timer = setTimeout(step, delay);
       } else {
-        setIsStreaming(false);
-        if (questionId) {
-          streamedIds.current.add(questionId);
-        }
-        timerRef.current = null;
+        skipStreaming();
       }
     };
 
-    timerRef.current = setTimeout(step, wordDelayMs);
+    timer = setTimeout(step, wordDelayMs);
 
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, [fullText, questionId, wordDelayMs, enabled]);
+    return () => clearTimeout(timer);
+  }, [fullText, streamKey, wordDelayMs, isStreaming, skipStreaming]);
+
+  const streamedText = progress.streamKey === streamKey ? progress.text : "";
 
   return {
-    displayedText: displayedText || (isStreaming ? "" : fullText),
+    displayedText: isStreaming ? streamedText : fullText || "",
     isStreaming,
     skipStreaming
   };

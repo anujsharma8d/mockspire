@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import { trackServerResponse } from '../api/serverWakeup'
 import {
-  Rocket,
   User,
   Mail,
   Lock,

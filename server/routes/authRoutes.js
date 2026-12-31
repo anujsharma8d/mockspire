@@ -3,12 +3,21 @@ const User = require("../models/User")
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 const auth = require("../middleware/auth")
+const { normalizeEmail, validateLogin, validateSignup, findUserByEmail } = require("../services/authService")
 
 router.post("/signup", async(req,res)=>{
     try{
+        const validationError = validateSignup(req.body);
+
+        if(validationError){
+            return res.status(400).json({
+                message: validationError
+            });
+        }
+
         const { name, email, password } = req.body;
 
-        const userExist = await User.findOne({email});
+        const userExist = await findUserByEmail(email);
 
         if(userExist){
             return res.status(400).json({
@@ -21,8 +30,8 @@ router.post("/signup", async(req,res)=>{
         const hashedPassword = await bcrypt.hash(password,saltRounds);
 
         const user = new User({
-            name,
-            email,
+            name: name.trim(),
+            email: normalizeEmail(email),
             password:hashedPassword
         });
 
@@ -41,9 +50,17 @@ router.post("/signup", async(req,res)=>{
 
 router.post("/login", async(req,res)=>{
     try{
+        const validationError = validateLogin(req.body);
+
+        if(validationError){
+            return res.status(400).json({
+                message: validationError
+            });
+        }
+
         const {email, password} = req.body;
 
-        const user = await User.findOne({email});
+        const user = await findUserByEmail(email);
 
         if(!user){
             return res.status(400).json({

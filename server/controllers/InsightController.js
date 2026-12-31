@@ -72,7 +72,7 @@ Return ONLY valid JSON in this exact format:
         console.log(insights);
 
         const savedInsight = await UserInsight.findOneAndUpdate(
-            { user: req.user._id },
+            { user: req.user.id },
             {
                 user: req.user.id,
                 coreStrengths: insights.coreStrengths,
