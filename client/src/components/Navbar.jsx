@@ -43,6 +43,9 @@ const Navbar = () => {
                             {item.label}
                         </Link>
                     ))}
+                    <NavLink to="/faq" className="hover:text-white transition-colors">
+                        FAQ
+                    </NavLink>
                 </nav>
 
                 {/* Desktop Buttons */}
@@ -71,6 +74,7 @@ const Navbar = () => {
                         onClick={() => setMenuOpen(!menuOpen)}
                         className="text-white p-2"
                         aria-label="Toggle menu"
+                        aria-expanded={menuOpen}
                     >
                         {menuOpen ? (
                             <X className="w-6 h-6" />
@@ -101,6 +105,14 @@ const Navbar = () => {
                                 {item.label}
                             </Link>
                         ))}
+
+                        <NavLink
+                            to="/faq"
+                            onClick={closeMenu}
+                            className="text-[#e2e8f0] hover:text-white transition-colors"
+                        >
+                            FAQ
+                        </NavLink>
 
                         <NavLink
                             to="/login"

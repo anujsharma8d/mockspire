@@ -19,7 +19,6 @@ import {
     SearchX,
     ShieldCheck,
     Target,
-    Timer,
     UserRound,
 } from "lucide-react";
 
@@ -601,6 +600,16 @@ function FAQItem({ faq, isOpen, onToggle }) {
 
 export default function FAQ() {
     const navigate = useNavigate();
+    // The saved token is a navigation hint only. ProtectedRoutes still verifies it.
+    const [hasSession] = useState(() => {
+        try {
+            return Boolean(window.localStorage.getItem("token"));
+        } catch {
+            return false;
+        }
+    });
+    const backPath = hasSession ? "/dashboard" : "/";
+    const backLabel = hasSession ? "Back to Dashboard" : "Back to Home";
 
     const [searchQuery, setSearchQuery] = useState("");
     const [currentCategory, setCurrentCategory] = useState("all");
@@ -698,11 +707,11 @@ export default function FAQ() {
             <div className="max-w-[1120px] mx-auto px-6 pt-6 flex items-center justify-between gap-3">
                 <button
                     type="button"
-                    onClick={() => navigate("/dashboard")}
+                    onClick={() => navigate(backPath)}
                     className="inline-flex items-center gap-2 rounded-lg bg-white dark:bg-zinc-800 px-4 py-2.5 text-sm font-semibold text-[#051916] dark:text-zinc-100 shadow-sm transition-all hover:bg-[#eff4ff] dark:hover:bg-zinc-700 hover:shadow-md"
                 >
                     <ArrowLeft size={18} />
-                    <span>Back to Dashboard</span>
+                    <span>{backLabel}</span>
                 </button>
             </div>
 
@@ -886,7 +895,7 @@ export default function FAQ() {
                         <div className="md:col-span-4 flex md:justify-end items-center">
                             <button
                                 type="button"
-                                onClick={() => navigate("/dashboard")}
+                                onClick={() => navigate(hasSession ? "/dashboard" : "/login")}
                                 className="w-full md:w-auto bg-[#051916] text-white hover:bg-[#1a2e2a] text-xs font-semibold px-10 py-3 rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm"
                             >
                                 <span>Start Interview</span>
@@ -930,11 +939,11 @@ export default function FAQ() {
 
                             <button
                                 type="button"
-                                onClick={() => navigate("/dashboard")}
+                                onClick={() => navigate(backPath)}
                                 className="bg-[#006c49] text-white hover:bg-[#00714d] text-xs font-semibold px-10 py-3 rounded-lg transition-all flex items-center justify-center gap-2 shadow-md"
                             >
                                 <ArrowLeft size={18} />
-                                <span>Back to Dashboard</span>
+                                <span>{backLabel}</span>
                             </button>
 
                             <button
