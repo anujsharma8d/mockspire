@@ -110,6 +110,136 @@ describe("Authentication routes (/api/auth)", () => {
     });
   });
 
+  describe("input validation", () => {
+    const valid = { name: "Test User", email: "test@example.com", password: "Password123!" };
+
+    test.each([
+      ["signup", "name", "Name is required"],
+      ["signup", "email", "Email is required"],
+      ["signup", "password", "Password is required"],
+      ["login", "email", "Email is required"],
+      ["login", "password", "Password is required"],
+    ])("POST /%s returns 400 when %s is missing", async (route, field, message) => {
+      const { [field]: _omitted, ...body } = valid;
+
+      const res = await request(app).post(`/api/auth/${route}`).send(body);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message });
+      expect(User.findOne).not.toHaveBeenCalled();
+    });
+
+    test.each(["signup", "login"])("POST /%s returns 400 when no body is sent", async (route) => {
+      const res = await request(app).post(`/api/auth/${route}`);
+
+      expect(res.status).toBe(400);
+    });
+
+    it("rejects a malformed signup email", async () => {
+      const res = await request(app)
+        .post("/api/auth/signup")
+        .send({ ...valid, email: "not-an-email" });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: "Email is invalid" });
+    });
+
+    it("rejects non-string credentials instead of passing them to the query", async () => {
+      const res = await request(app)
+        .post("/api/auth/login")
+        .send({ email: { $ne: null }, password: "Password123!" });
+
+      expect(res.status).toBe(400);
+      expect(User.findOne).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("email normalization", () => {
+    // Behave like the collection for both exact and case-insensitive lookups.
+    const storeUsers = (...emails) => {
+      User.findOne.mockImplementation(async ({ email }) => {
+        const match = emails.find((stored) =>
+          email instanceof RegExp ? email.test(stored) : stored === email
+        );
+        return match ? { _id: match, email: match, password: "hashed-password" } : null;
+      });
+    };
+
+    const login = (email) =>
+      request(app).post("/api/auth/login").send({ email, password: "Password123!" });
+
+    beforeEach(() => {
+      bcrypt.compare.mockResolvedValue(true);
+    });
+
+    it("stores a trimmed, lowercase email on signup", async () => {
+      storeUsers();
+      bcrypt.hash.mockResolvedValue("hashed-password");
+      User.mockImplementation((doc) => ({ ...doc, save: jest.fn().mockResolvedValue(true) }));
+
+      const res = await request(app)
+        .post("/api/auth/signup")
+        .send({ name: " Test User ", email: "  User@Example.com ", password: " Pass word1! " });
+
+      expect(res.status).toBe(201);
+      expect(User).toHaveBeenCalledWith({
+        name: "Test User",
+        email: "user@example.com",
+        password: "hashed-password",
+      });
+      expect(bcrypt.hash).toHaveBeenCalledWith(" Pass word1! ", 10);
+    });
+
+    it("logs in regardless of email case and surrounding whitespace", async () => {
+      storeUsers("user@example.com");
+
+      const res = await login("  User@Example.com ");
+
+      expect(res.status).toBe(200);
+      expect(jwt.verify(res.body.token, process.env.JWT_SECRET).id).toBe("user@example.com");
+    });
+
+    test.each(["User@Example.com", "user@example.com"])(
+      "lets an existing mixed-case account log in as %s",
+      async (typed) => {
+        storeUsers("User@Example.com");
+
+        const res = await login(typed);
+
+        expect(res.status).toBe(200);
+        expect(jwt.verify(res.body.token, process.env.JWT_SECRET).id).toBe("User@Example.com");
+      }
+    );
+
+    it("prefers the exact address when old accounts differ only by case", async () => {
+      storeUsers("user@example.com", "User@Example.com");
+
+      const res = await login("User@Example.com");
+
+      expect(jwt.verify(res.body.token, process.env.JWT_SECRET).id).toBe("User@Example.com");
+    });
+
+    it("rejects a signup that duplicates an existing account in a different case", async () => {
+      storeUsers("User@Example.com");
+
+      const res = await request(app)
+        .post("/api/auth/signup")
+        .send({ name: "Test User", email: "USER@example.com", password: "Password123!" });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: "User already exist" });
+    });
+
+    it("treats regex characters in the email literally", async () => {
+      storeUsers("userXname@example.com");
+
+      const res = await login("user.name@example.com");
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: "User not found" });
+    });
+  });
+
   describe("GET /api/auth/verify", () => {
     it("returns 401 when no token is provided", async () => {
       const res = await request(app).get("/api/auth/verify");
