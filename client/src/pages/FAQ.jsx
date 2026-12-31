@@ -19,7 +19,6 @@ import {
     SearchX,
     ShieldCheck,
     Target,
-    Timer,
     UserRound,
 } from "lucide-react";
 

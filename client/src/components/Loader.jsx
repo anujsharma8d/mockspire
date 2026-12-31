@@ -1,5 +1,3 @@
-import React from 'react'
-
 const Loader = ({message = "Loading..."}) => {
   return (
     <div className="flex h-screen items-center justify-center bg-[#f8f9ff] dark:bg-zinc-900">

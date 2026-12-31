@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import api from '../api/axios';
-import { useNavigate } from 'react-router-dom';
 import Sidebar from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
 import QuickStart from "../components/dashboard/QuickStart";
@@ -15,8 +14,6 @@ import SEO from '../components/SEO';
 
 
 const Dashboard = () => {
-  const navigate = useNavigate()
-  
   const [user, setUser] = useState(null);
   const [stats, setStats] = useState({
     totalInterviews: 0,
