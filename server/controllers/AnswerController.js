@@ -9,6 +9,15 @@ const {
     buildResumeFallbackQuestion
 } = require("../services/resumeInterviewService");
 
+/**
+ * Returns the question that was already asked after questionId, or null when
+ * questionId is the latest question (or is not part of this session).
+ */
+const getNextAskedQuestion = (session, questionId) => {
+    const index = session.questions.findIndex((question) => String(question._id) === String(questionId));
+    return index === -1 ? null : session.questions[index + 1] || null;
+};
+
 const saveAnswer = async (req, res) => {
     try {
         const { interviewId, answers, duration } = req.body;
@@ -88,6 +97,22 @@ const submitAnswer = async (req, res) => {
         );
 
         console.log("Answer saved/updated for session:", session._id, "Answer ID:", currentAnswerDoc._id);
+
+        // Revisited question: its follow-up already exists, so return that instead of generating another
+        const nextAskedQuestion = getNextAskedQuestion(session, questionId);
+        if (nextAskedQuestion) {
+            return res.status(200).json({
+                message: "Answer saved",
+                isLastQuestion: false,
+                answerId: currentAnswerDoc._id,
+                nextQuestion: {
+                    _id: nextAskedQuestion._id,
+                    question: nextAskedQuestion.question,
+                    difficulty: nextAskedQuestion.difficulty,
+                    category: nextAskedQuestion.category
+                }
+            });
+        }
 
         // 3. Get current question text
         const currentQuestion = await InterviewQuestion.findById(questionId).lean();
@@ -286,6 +311,22 @@ const submitAnswerStream = async (req, res) => {
             { answer: answer.trim() },
             { new: true, upsert: true, setDefaultsOnInsert: true }
         );
+
+        const nextAskedQuestion = getNextAskedQuestion(session, questionId);
+        if (nextAskedQuestion) {
+            sendEvent("complete", {
+                message: "Answer saved",
+                isLastQuestion: false,
+                answerId: currentAnswerDoc._id,
+                nextQuestion: {
+                    _id: nextAskedQuestion._id,
+                    question: nextAskedQuestion.question,
+                    difficulty: nextAskedQuestion.difficulty,
+                    category: nextAskedQuestion.category
+                }
+            });
+            return res.end();
+        }
 
         // Check if question limit reached
         const hasReachedQuestionLimit = session.questionsAsked >= session.questionCount;

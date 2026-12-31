@@ -16,6 +16,7 @@ import useSpeechRecognition from "../hooks/useSpeechRecognition";
 import useQuestionStream from "../hooks/useQuestionStream";
 import Loader from '../components/Loader'
 import SEO from '../components/SEO'
+import { addLoadedQuestion } from '../utils/interviewNavigation'
 import { toast } from 'react-toastify';
 
 
@@ -94,17 +95,20 @@ const Interview = () => {
         [currentQuestion._id]: currentAnswer
       }))
 
-      if(res.data.isLastQuestion){
-        // This was the last question, stay on it
-        toast.info("This is the last question. Click 'Submit Interview' to finish.")
-        setSubmitting(false)
+      // After going back, the next question is one that is already loaded
+      const loadedQuestions = addLoadedQuestion(questionHistory, res.data.nextQuestion)
+      const nextQuestion = loadedQuestions[currentQuestionNumber]
+
+      if(!nextQuestion){
+        // The server has no more questions, so end here even if fewer were shown than planned
+        setTotalQuestions(currentQuestionNumber)
+        toast.info("This is the last question. Click 'Submit Answer' to finish.")
         return
       }
 
       // Move to next question
-      const nextQuestion = res.data.nextQuestion
+      setQuestionHistory(loadedQuestions)
       setCurrentQuestion(nextQuestion)
-      setQuestionHistory(prev => [...prev, nextQuestion])
       setCurrentQuestionNumber(prev => prev + 1)
       setCurrentAnswer(allAnswers[nextQuestion._id] || "")
 
