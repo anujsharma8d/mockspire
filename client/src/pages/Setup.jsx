@@ -14,6 +14,8 @@ import {
   Server,
   Layers,
   Brain,
+  Video,
+  MessageSquare,
 } from "lucide-react";
 
 import Sidebar from "../components/Sidebar";
@@ -30,6 +32,7 @@ const Setup = () => {
   const [loading,setLoading]=useState(false)
 
   const [setup, setSetup] = useState({
+    mode: "standard",
     interviewType: "",
     role: "",
     difficulty: "",
@@ -62,7 +65,7 @@ const Setup = () => {
       const sessionId = await startInterview(setup);
 
       if (sessionId) {
-        navigate(`/interview/${sessionId}`);
+        navigate(`/interview/${sessionId}?mode=${setup.mode}`);
       }
     } finally{
       setLoading(false)
@@ -160,6 +163,84 @@ const Setup = () => {
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
+
+          {/* ================= INTERVIEW MODE ================= */}
+
+          <section className="mb-8">
+            <div className="mb-2 flex items-center gap-2">
+              <Video
+                size={20}
+                className="text-[#424846] dark:text-zinc-300"
+              />
+              <h2 className="text-xl font-semibold">Interview Mode</h2>
+            </div>
+
+            <p className="mb-5 text-sm text-[#424846] dark:text-zinc-300">
+              Choose how you want to practice. Your configuration below applies to both modes.
+            </p>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {[
+                {
+                  id: "standard",
+                  title: "Standard Interview",
+                  description: "Answer questions in the classic text and voice flow.",
+                  icon: MessageSquare,
+                },
+                {
+                  id: "video",
+                  title: "Video Interview",
+                  description: "Practice in a video-style session, like a real remote interview.",
+                  icon: Video,
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                const selected = setup.mode === item.id;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => selectOption("mode", item.id)}
+                    className={`relative rounded-xl border p-5 text-left transition-all duration-200 ${
+                      selected
+                        ? "border-[#006c49] dark:border-emerald-400 bg-[#eff4ff] dark:bg-zinc-700 shadow-md"
+                        : "border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 hover:shadow-sm"
+                    }`}
+                  >
+                    <div
+                      className={`mb-4 flex h-11 w-11 items-center justify-center rounded-full ${
+                        selected
+                          ? "border-2 border-[#006c49] dark:border-emerald-400 text-[#006c49] dark:text-emerald-400"
+                          : "bg-[#eff4ff] dark:bg-zinc-700 text-[#424846] dark:text-zinc-300"
+                      }`}
+                    >
+                      <Icon size={22} />
+                    </div>
+
+                    <h3 className="mb-1 text-base font-semibold text-[#0b1c30] dark:text-zinc-100">
+                      {item.title}
+                    </h3>
+
+                    <p className="text-sm leading-5 text-[#424846] dark:text-zinc-300">
+                      {item.description}
+                    </p>
+
+                    {selected && (
+                      <CheckCircle
+                        size={20}
+                        fill="#006c49"
+                        className="absolute right-4 top-4 text-white"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <div className="my-8 h-px bg-[#c2c8c5]/40 dark:bg-zinc-600/40" />
 
           {/* ================= INTERVIEW TYPE ================= */}
 

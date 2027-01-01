@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import interviewApi from '../api/interviewapi'
 import {submitAnswer} from "../api/answerapi"
-import { useNavigate,useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { generateResult } from '../api/resultapi'
 import {
   ArrowLeft,
@@ -26,6 +26,8 @@ const Interview = () => {
 
   const navigate = useNavigate();
   const { sessionId } = useParams();
+  const [searchParams] = useSearchParams();
+  const modeLabel = searchParams.get("mode") === "video" ? "Video Interview" : "Standard Interview";
 
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [questionHistory, setQuestionHistory] = useState([]);
@@ -270,7 +272,7 @@ const Interview = () => {
         <div className="hidden md:block">
 
           <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-[#424846] dark:text-zinc-300">
-            Live AI Interview • {role} • {interviewType} • {getLanguageName(language)}
+            Live AI Interview • {role} • {interviewType} • {getLanguageName(language)} • {modeLabel}
           </h2>
 
         </div>

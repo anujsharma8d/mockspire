@@ -27,6 +27,7 @@ export function hasSufficientParsedResume(parsedResume) {
 export async function submitResumeInterviewSetup({
   file,
   cachedParsedResume = null,
+  mode = "standard",
   interviewType,
   questionCount,
   language,
@@ -68,6 +69,7 @@ export async function submitResumeInterviewSetup({
     onStepChange?.("starting");
 
     const response = await startInterviewFn({
+      mode,
       interviewType,
       questionCount,
       language,
@@ -81,7 +83,7 @@ export async function submitResumeInterviewSetup({
     }
 
     onSuccessToast?.("Interview session started!");
-    navigate(`/interview/${sessionId}`);
+    navigate(`/interview/${sessionId}?mode=${mode}`);
     return { ok: true, sessionId };
   } catch (err) {
     if (err?.response?.status === 401) {
