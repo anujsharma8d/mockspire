@@ -16,6 +16,7 @@ function createBaseParams(overrides = {}) {
   return {
     file: { name: "resume.pdf", type: "application/pdf", size: 1024 },
     cachedParsedResume: null,
+    mode: "video",
     interviewType: "Technical",
     questionCount: 10,
     language: "es-ES",
@@ -70,12 +71,13 @@ describe("submitResumeInterviewSetup", () => {
     expect(params.parseResumeFn).toHaveBeenCalledWith(params.file);
     expect(params.onParsedResume).toHaveBeenCalledWith(SAMPLE_PARSED_RESUME);
     expect(params.startInterviewFn).toHaveBeenCalledWith({
+      mode: "video",
       interviewType: "Technical",
       questionCount: 10,
       language: "es-ES",
       resumeData: SAMPLE_PARSED_RESUME,
     });
-    expect(params.navigate).toHaveBeenCalledWith("/interview/session-42");
+    expect(params.navigate).toHaveBeenCalledWith("/interview/session-42?mode=video");
     expect(params.onStepChange).toHaveBeenNthCalledWith(1, "parsing");
     expect(params.onStepChange).toHaveBeenNthCalledWith(2, "starting");
     expect(params.onStepChange).toHaveBeenLastCalledWith("");
@@ -155,7 +157,7 @@ describe("submitResumeInterviewSetup", () => {
     expect(retryResult).toEqual({ ok: true, sessionId: "session-retry" });
     expect(retryParams.parseResumeFn).not.toHaveBeenCalled();
     expect(retryParams.navigate).toHaveBeenCalledWith(
-      "/interview/session-retry"
+      "/interview/session-retry?mode=video"
     );
   });
 
