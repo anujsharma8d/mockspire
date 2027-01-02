@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import interviewApi from '../api/interviewapi'
 import {submitAnswer} from "../api/answerapi"
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -27,8 +27,7 @@ const Interview = () => {
   const navigate = useNavigate();
   const { sessionId } = useParams();
   const [searchParams] = useSearchParams();
-  const isVideoInterview = searchParams.get("mode") === "video";
-  const modeLabel = isVideoInterview ? "Video Interview" : "Standard Interview";
+  const modeLabel = searchParams.get("mode") === "video" ? "Video Interview" : "Standard Interview";
 
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [questionHistory, setQuestionHistory] = useState([]);
@@ -54,88 +53,7 @@ const Interview = () => {
     startListening,
     stopListening,
     resetTranscript
-  } = useSpeechRecognition(language, {
-    silenceTimeoutMs: isVideoInterview ? 1800 : 0,
-    onSilence: async (answer) => {
-      if (!answer.trim()) return;
-
-      setCurrentAnswer(answer);
-
-      if (currentQuestionNumber === totalQuestions) {
-        await handleSubmit(answer);
-      } else {
-        const result = await handleNext(answer);
-
-        if (result === "last") {
-          await handleSubmit(answer, true);
-        }
-      }
-    },
-  });
-
-  const spokenQuestionRef = useRef(null);
-  const startListeningRef = useRef(startListening);
-  const questionId = currentQuestion?._id;
-  const questionText = currentQuestion?.question;
-
-  useEffect(() => {
-    startListeningRef.current = startListening;
-  }, [startListening]);
-
-  // Speak each question, then begin listening for the candidate.
-  useEffect(() => {
-    if (!isVideoInterview || !questionId || isStreaming) return;
-    if (spokenQuestionRef.current === questionId) return;
-    if (!questionText) return;
-
-    const synth = window.speechSynthesis;
-
-    if (!synth || typeof window.SpeechSynthesisUtterance === "undefined") {
-      startListeningRef.current("");
-      return;
-    }
-
-    synth.cancel();
-    spokenQuestionRef.current = questionId;
-
-    const utterance = new SpeechSynthesisUtterance(questionText);
-    utterance.lang = language;
-
-    utterance.onend = () => {
-      if (spokenQuestionRef.current === questionId) {
-        startListeningRef.current("");
-      }
-    };
-
-    utterance.onerror = (event) => {
-      console.warn("Question speech error:", event.error);
-      if (spokenQuestionRef.current === questionId) {
-        startListeningRef.current("");
-      }
-    };
-
-    synth.speak(utterance);
-
-    return () => {
-      utterance.onend = null;
-      utterance.onerror = null;
-      synth.cancel();
-    };
-  }, [
-    isVideoInterview,
-    questionId,
-    questionText,
-    isStreaming,
-    language,
-  ]);
-
-  useEffect(() => {
-    return () => {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
+  } = useSpeechRecognition(language);
 
   useEffect(() => {
     const fetchFirstQuestion = async () => {
@@ -160,7 +78,7 @@ const Interview = () => {
     }
   }, [sessionId])
 
-  const handleNext = async (answerOverride) => {
+  const handleNext = async () => {
     if(submitting){
       return 
     }
@@ -174,13 +92,13 @@ const Interview = () => {
       const res = await submitAnswer({
         interviewId: sessionId,
         questionId: currentQuestion._id,
-        answer: answerOverride ?? currentAnswer
+        answer: currentAnswer
       });
 
       // Save answer to local state
       setAllAnswers(prev => ({
         ...prev,
-        [currentQuestion._id]: answerOverride ?? currentAnswer
+        [currentQuestion._id]: currentAnswer
       }))
 
       // After going back, the next question is one that is already loaded
@@ -190,10 +108,8 @@ const Interview = () => {
       if(!nextQuestion){
         // The server has no more questions, so end here even if fewer were shown than planned
         setTotalQuestions(currentQuestionNumber)
-        if (!isVideoInterview) {
-          toast.info("This is the last question. Click 'Submit Answer' to finish.")
-        }
-        return "last"
+        toast.info("This is the last question. Click 'Submit Answer' to finish.")
+        return
       }
 
       // Move to next question
@@ -244,7 +160,7 @@ const Interview = () => {
   const formattedTime = `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`
 
 
-  const handleSubmit = async (answerOverride, answerAlreadySaved = false) => {
+  const handleSubmit = async ()=>{
     if(submitting){
       return 
     }
@@ -252,19 +168,16 @@ const Interview = () => {
     try{
       setSubmitting(true)
       
-      // Save only if handleNext has not already saved this answer.
-      if (!answerAlreadySaved) {
-        const answerToSubmit =
-          typeof answerOverride === "string" ? answerOverride : currentAnswer;
+      // CRITICAL: Save the final answer BEFORE generating results
+      console.log("Saving final answer...");
+      
+      const finalAnswerResponse = await submitAnswer({
+        interviewId: sessionId,
+        questionId: currentQuestion._id,
+        answer: currentAnswer
+      });
 
-        console.log("Saving final answer...");
-
-        await submitAnswer({
-          interviewId: sessionId,
-          questionId: currentQuestion._id,
-          answer: answerToSubmit
-        });
-      }
+      console.log("Final answer saved:", finalAnswerResponse.data.answerId);
       
       // Update interview duration
       await interviewApi.updateDuration(sessionId, formattedTime);
@@ -333,7 +246,7 @@ const Interview = () => {
   return (
     <>
     <SEO
-      title="Mockspire Interview Practice â€“ AI-Powered Mock Interviews"
+      title="Mockspire Interview Practice – AI-Powered Mock Interviews"
       description="Practice interview questions with Mockspire and use AI-powered feedback to review your answers and identify areas for improvement."
       noindex
     />
@@ -359,7 +272,7 @@ const Interview = () => {
         <div className="hidden md:block">
 
           <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-[#424846] dark:text-zinc-300">
-            Live AI Interview â€¢ {role} â€¢ {interviewType} â€¢ {getLanguageName(language)} â€¢ {modeLabel}
+            Live AI Interview • {role} • {interviewType} • {getLanguageName(language)} • {modeLabel}
           </h2>
 
         </div>
@@ -424,7 +337,7 @@ const Interview = () => {
                 Previous
               </button>
 
-              {!isVideoInterview && !isLastQuestion && (
+              {!isLastQuestion && (
                 <button
                 onClick={handleNext}
                 disabled={submitting}
@@ -442,51 +355,35 @@ const Interview = () => {
 
           <div className="flex flex-col gap-4 rounded-xl border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-8 shadow-sm">
 
-            {!isVideoInterview ? (
-              <>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#424846] dark:text-zinc-300">
-                  Your Answer
-                </label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#424846] dark:text-zinc-300">
+              Your Answer
+            </label>
 
-                <textarea
-                  lang={language}
-                  value={currentAnswer}
-                  onChange={(e) => setCurrentAnswer(e.target.value)}
-                  readOnly={isListening}
-                  placeholder="Type your detailed response here..."
-                  className="h-32 w-full resize-none rounded-lg border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-4 text-base text-[#051916] dark:text-zinc-100 outline-none transition-all placeholder:text-[#727876] dark:placeholder:text-zinc-400 focus:border-[#006c49] focus:ring-2 focus:ring-[#006c49]/20"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => isListening ? stopListening() : startListening(currentAnswer)}
-                  className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
-                    isListening ? "bg-[#ba1a1a] text-white" : "bg-[#006c49] text-white"
-                  }`}
+            <textarea
+              lang={language}
+              value={currentAnswer}
+              onChange={(e) => setCurrentAnswer(e.target.value)}
+              readOnly={isListening}
+              placeholder="Type your detailed response here..."
+              className="h-32 w-full resize-none rounded-lg border border-[#c2c8c5] dark:border-zinc-600 bg-white dark:bg-zinc-800 p-4 text-base text-[#051916] dark:text-zinc-100 outline-none transition-all placeholder:text-[#727876] dark:placeholder:text-zinc-400 focus:border-[#006c49] focus:ring-2 focus:ring-[#006c49]/20"
+            />
+            <button
+                type="button"
+                onClick={() => isListening ? stopListening() : startListening(currentAnswer)}
+                className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
+                  isListening
+                  ? "bg-[#ba1a1a] text-white"
+                  : "bg-[#006c49] text-white"
+                }`}
                 >
-                  <Mic size={16} />
-                  {isListening ? "Stop" : "Speak"}
-                </button>
-              </>
-            ) : (
-              <div className="rounded-lg border border-[#c2c8c5] dark:border-zinc-600 bg-[#f8f9ff] dark:bg-zinc-900 p-5">
-                <div className="flex items-center gap-2 font-semibold">
-                  <Mic size={18} className={isListening ? "text-red-500" : "text-[#006c49]"} />
-                  {isListening ? "Listening to your answer..." : submitting ? "Processing your answer..." : "Preparing interview..."}
-                </div>
-                <p className="mt-2 text-sm text-[#424846] dark:text-zinc-300">
-                  Speak naturally. Your answer will be submitted automatically after you finish speaking.
-                </p>
-                {currentAnswer && (
-                  <p className="mt-3 text-sm text-[#424846] dark:text-zinc-300">
-                    {currentAnswer}
-                  </p>
-                )}
-              </div>
-            )}
+                <Mic size={16} />
+
+                {isListening ? "Stop" : "Speak"}
+            </button>
+
             <div className="flex justify-end">
 
-              {!isVideoInterview && isLastQuestion && (
+              {isLastQuestion && (
                 <button
                 onClick={handleSubmit}
                 disabled={submitting}
@@ -507,7 +404,7 @@ const Interview = () => {
                 </button>
               )}
 
-              {!isVideoInterview && !isLastQuestion && (
+              {!isLastQuestion && (
                 <button
                   onClick={handleNext}
                   disabled={submitting}

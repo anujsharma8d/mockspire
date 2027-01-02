@@ -65,7 +65,7 @@ const Setup = () => {
       const sessionId = await startInterview(setup);
 
       if (sessionId) {
-        navigate(`/interview/${sessionId}?mode=${setup.mode}`);
+        navigate(setup.mode === "video" ? `/video-interview/${sessionId}` : `/interview/${sessionId}`);
       }
     } finally{
       setLoading(false)

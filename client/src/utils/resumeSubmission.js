@@ -83,7 +83,7 @@ export async function submitResumeInterviewSetup({
     }
 
     onSuccessToast?.("Interview session started!");
-    navigate(`/interview/${sessionId}?mode=${mode}`);
+    navigate(mode === "video" ? `/video-interview/${sessionId}` : `/interview/${sessionId}`);
     return { ok: true, sessionId };
   } catch (err) {
     if (err?.response?.status === 401) {

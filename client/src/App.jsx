@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard'
 import Setup from './pages/Setup'
 import ResumeSetup from './pages/ResumeSetup'
 import Interview from './pages/Interview'
+import VideoInterview from './pages/VideoInterview'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import ProtectedRoutes from './components/ProtectedRoutes'
@@ -41,6 +42,11 @@ function App() {
         <Route path='/interview/:sessionId' element={
           <ProtectedRoutes>
             <Interview/>
+          </ProtectedRoutes>
+          }/>
+        <Route path='/video-interview/:sessionId' element={
+          <ProtectedRoutes>
+            <VideoInterview/>
           </ProtectedRoutes>
           }/>
         <Route path='/recentactivity' element={

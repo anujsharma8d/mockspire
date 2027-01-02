@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+﻿import { describe, expect, it, vi } from "vitest";
 import {
   hasSufficientParsedResume,
   submitResumeInterviewSetup,
@@ -77,7 +77,7 @@ describe("submitResumeInterviewSetup", () => {
       language: "es-ES",
       resumeData: SAMPLE_PARSED_RESUME,
     });
-    expect(params.navigate).toHaveBeenCalledWith("/interview/session-42?mode=video");
+    expect(params.navigate).toHaveBeenCalledWith("/video-interview/session-42");
     expect(params.onStepChange).toHaveBeenNthCalledWith(1, "parsing");
     expect(params.onStepChange).toHaveBeenNthCalledWith(2, "starting");
     expect(params.onStepChange).toHaveBeenLastCalledWith("");
@@ -157,7 +157,7 @@ describe("submitResumeInterviewSetup", () => {
     expect(retryResult).toEqual({ ok: true, sessionId: "session-retry" });
     expect(retryParams.parseResumeFn).not.toHaveBeenCalled();
     expect(retryParams.navigate).toHaveBeenCalledWith(
-      "/interview/session-retry?mode=video"
+      "/video-interview/session-retry"
     );
   });
 
